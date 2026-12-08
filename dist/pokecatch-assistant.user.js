@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.17
+// @version      0.17.18
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.17";
+  const VERSION = "0.17.18";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -1926,7 +1926,7 @@
       const setup = raidSetupStatus(readSave(), region);
       if (setup.team.length < 2) {
         diagnostic(t("dailyRaid"), new Error(`${t("raidTeamMissing")}（${t(region)}）`), {
-          suggestion: language() === "en"
+          suggestion: language() === "ja" ? "レイド画面でポケモンを2匹設定してから、自動タスクを再開してください。" : language() === "en"
             ? "The Raids page is open. Configure its two-Pokemon team, then restart the automatic task."
             : "已停在团体战页面；配置该地区的2人团体战队伍后，重新启动自动任务。",
         });
@@ -1934,7 +1934,7 @@
       }
       if (setup.allies.length < 2) {
         diagnostic(t("dailyRaid"), new Error(`${t("raidAlliesMissing")}（${t(region)}）`), {
-          suggestion: language() === "en"
+          suggestion: language() === "ja" ? "レイド画面で仲間を2人選んでから、自動タスクを再開してください。" : language() === "en"
             ? "The Raids page is open. Choose two allies there, then restart the automatic task."
             : "已停在团体战页面；选择2名盟友后，重新启动自动任务。",
         });
@@ -2062,9 +2062,9 @@
     await pacedClick(regionTab, `${t(special.region)}地图标签`);
 
     const row = document.querySelector(`#map-root .mp-row[data-ch="Z${special.id}"]`);
-    if (!row) return { entered: false, reason: language() === "en" ? "The game has not opened this location" : "游戏地图尚未开放此地点" };
+    if (!row) return { entered: false, reason: language() === "ja" ? "ゲーム内でこの場所はまだ解放されていません" : language() === "en" ? "The game has not opened this location" : "游戏地图尚未开放此地点" };
     if (row.classList.contains("lz-seal")) {
-      return { entered: false, reason: language() === "en" ? "Solve the inscription in the game" : "请先在游戏中解开碑文" };
+      return { entered: false, reason: language() === "ja" ? "ゲーム内で先に碑文を解いてください" : language() === "en" ? "Solve the inscription in the game" : "请先在游戏中解开碑文" };
     }
     await pacedClick(row, `${plan.zone}地图条目`);
 
@@ -2074,7 +2074,7 @@
     const button = document.querySelector(selector);
     if (!button || button.disabled) {
       return { entered: false, reason: button?.textContent?.trim()
-        || (language() === "en" ? "Normal encounter unavailable" : "本轮普通捕获入口未开放") };
+        || (language() === "ja" ? "今回の通常捕獲は利用できません" : language() === "en" ? "Normal encounter unavailable" : "本轮普通捕获入口未开放") };
     }
     if (prepareTeam) await prepareTeam();
     if (prepareTeam && (runtime.mode === "idle" || runtime.paused)) return { entered: false, cancelled: true };
@@ -2087,7 +2087,7 @@
       await waitFor(() => alreadyInside(readSave()), { timeout: 10_000, label: `进入${plan.zone}` });
     } catch (error) {
       if (error.message !== `等待进入${plan.zone}超时`) throw error;
-      return { entered: false, reason: language() === "en" ? "The game declined entry" : "游戏未接受进入请求，请查看地图详情" };
+      return { entered: false, reason: language() === "ja" ? "ゲームが入場を受け付けませんでした。地図の詳細を確認してください。" : language() === "en" ? "The game declined entry" : "游戏未接受进入请求，请查看地图详情" };
     }
     log(language() === "ja" ? `特別な場所に入りました：${JAPANESE_ZONE_NAMES[plan.sourceZone] || plan.zone}` : `已进入特殊地点：${plan.zone}`);
     return { entered: true };
@@ -2514,7 +2514,7 @@
         runtime.duplicateKeep.active = false;
         renderDuplicateKeepProgress();
       }
-      log(language() === "en"
+      log(language() === "ja" ? `重複保持の一括操作：変更 ${runtime.duplicateKeep.changed}、スキップ ${runtime.duplicateKeep.skipped}` : language() === "en"
         ? `Keep duplicates bulk action: ${runtime.duplicateKeep.changed} changed, ${runtime.duplicateKeep.skipped} skipped`
         : `批量保留重复：已更改${runtime.duplicateKeep.changed}，跳过${runtime.duplicateKeep.skipped}`);
     });
@@ -3420,9 +3420,9 @@
   }
 
   function orbFarmLabel(plan) {
-    if (plan.trainerGoal) return language() === "en" ? "Trainer victories" : "刷地区训练家胜场";
+    if (plan.trainerGoal) return language() === "ja" ? "トレーナー勝利数を稼ぐ" : language() === "en" ? "Trainer victories" : "刷地区训练家胜场";
     const onlyOrbs = plan.orbs.every(({ key }) => key.endsWith("-orb"));
-    const action = language() === "en" ? (onlyOrbs ? "Farming orbs" : "Farming prerequisite items")
+    const action = language() === "ja" ? (onlyOrbs ? "宝珠を集める" : "前提アイテムを集める") : language() === "en" ? (onlyOrbs ? "Farming orbs" : "Farming prerequisite items")
       : (onlyOrbs ? "刷取宝珠" : "刷取神兽前置道具");
     return `${action} · ${plan.orbs.map(({ key }) => roadItemName(key)).join("、")}`;
   }
