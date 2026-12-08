@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.12
+// @version      0.17.13
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.12";
+  const VERSION = "0.17.13";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -619,13 +619,19 @@
 
   async function refreshDebugRecent() {
     try {
-      runtime.debugRecent = (await readDebugRuns()).slice(0, 5).map((run) => ({ id: run.id, chapterName: run.chapterName, startedAt: run.startedAt, result: run.result }));
+      runtime.debugRecent = (await readDebugRuns()).slice(0, 5).map((run) => ({ id: run.id, chapter: run.chapter, chapterName: run.chapterName, startedAt: run.startedAt, result: run.result }));
     } catch {
       runtime.debugRecent = [];
     }
     const root = document.querySelector("#pca-debug-runs");
     if (root) root.innerHTML = runtime.debugRecent.length
-      ? runtime.debugRecent.map((run) => `<div>${new Date(run.startedAt).toLocaleString()} · ${escapeHtml(run.chapterName)} · ${escapeHtml(run.result)}</div>`).join("")
+      ? runtime.debugRecent.map((run) => {
+        const index = Number.isInteger(run.chapter) ? run.chapter : DATA.chapters.findIndex((item) => item.name === run.chapterName);
+        const name = language() === "ja" && index >= 0 ? chapterDisplayName(index) : run.chapterName;
+        const results = { running: "進行中", "debug-disabled": "デバッグ記録を停止", "chapter-changed": "章を変更", "chapter-restarted": "章を再開", "badge-earned": "バッジを獲得", "team-defeated": "チームが敗北" };
+        const result = language() === "ja" ? (results[run.result] || run.result) : run.result;
+        return `<div>${new Date(run.startedAt).toLocaleString()} · ${escapeHtml(name)} · ${escapeHtml(result)}</div>`;
+      }).join("")
       : t("debugEmpty");
   }
 
@@ -2188,7 +2194,9 @@
     try { save = readSave(); } catch { /* ignore */ }
     if (save) recordDebugDecision(plan, save, reason);
     if (plan.simulation) {
-      const result = plan.simulation.clear
+      const result = language() === "ja" ? (plan.simulation.clear
+        ? `章全体のシミュレーションに成功 · 残りHP ${(plan.simulation.remainingHp * 100).toFixed(0)}%`
+        : `章全体のシミュレーションに失敗 · 完了 ${plan.simulation.completed}/${plan.simulation.total}`) : plan.simulation.clear
         ? `整章确定性模拟通过，剩余生命 ${(plan.simulation.remainingHp * 100).toFixed(0)}%`
         : `整章确定性模拟在${plan.simulation.failedAt || "未知节点"}失败，完成 ${plan.simulation.completed}/${plan.simulation.total}`;
       log(result, plan.simulation.clear ? "info" : "error");
@@ -2439,7 +2447,7 @@
     if (!changed) return false;
     const current = readSave();
     runtime.buddyStatus = buddyStatusText(current);
-    log(language() === "en"
+    log(language() === "ja" ? `自動相棒：${pokemonDisplayName(candidate.mon.id)} · Lv.${candidate.mon.level}/${candidate.cap} · 総合能力 ${candidate.power}` : language() === "en"
       ? `Automatic Buddy: ${species(candidate.mon.id)?.n || candidate.mon.id} · Lv.${candidate.mon.level}/${candidate.cap} · combined ${candidate.power}`
       : `自动伙伴：${species(candidate.mon.id)?.n || candidate.mon.id} · Lv.${candidate.mon.level}/${candidate.cap} · 综合能力${candidate.power}`);
     return true;
@@ -4792,7 +4800,7 @@
       return;
     }
     if (!compatibility.verified) {
-      log(`游戏版本${compatibility.build}尚未验证；关键页面结构正常，继续运行并保留结构安全检查`);
+      log(language() === "ja" ? `ゲームバージョン ${compatibility.build} は未検証です。画面構造の安全確認を継続します。` : `游戏版本${compatibility.build}尚未验证；关键页面结构正常，继续运行并保留结构安全检查`);
     }
     runtime.mode = mode;
     runtime.specialFight = null;
@@ -4816,7 +4824,7 @@
       roaming: "神兽收集",
       combined: "普通图鉴与神兽协同收集",
     };
-    log(`${labels[mode] || mode}已启动`);
+    log(language() === "ja" ? `${{ push: t("pushTab"), collect: t("dexCollection"), roaming: t("roamOnly"), combined: t("combined") }[mode] || mode}を開始しました` : `${labels[mode] || mode}已启动`);
     tick();
   }
 
@@ -5055,7 +5063,7 @@
 
   function saveCandidatePool() {
     if (runtime.busy) {
-      log(language() === "en" ? "Wait for the current team operation before saving the candidate pool." : "正在配队，请等待当前操作结束后再保存候选池");
+      log(language() === "ja" ? "チーム編成中です。現在の操作が終わってから候補プールを保存してください。" : language() === "en" ? "Wait for the current team operation before saving the candidate pool." : "正在配队，请等待当前操作结束后再保存候选池");
       return false;
     }
     settings.candidatePool = normalizeCandidatePool(getCandidatePoolDraft());
