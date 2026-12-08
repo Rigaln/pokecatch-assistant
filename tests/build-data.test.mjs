@@ -49,6 +49,17 @@ function sourceFunctions(names, context = {}) {
   return sandbox.result;
 }
 
+test("progress explanation follows the active task", () => {
+  const runtime = { mode: "push", targetPlan: null };
+  const { progressExplanation } = sourceFunctions(["progressExplanation"], { runtime, language: () => "ja" });
+  assert.match(progressExplanation(), /敗北数/);
+  runtime.mode = "collect";
+  runtime.targetPlan = { orbFarm: true };
+  assert.match(progressExplanation(), /やり直した回数/);
+  runtime.targetPlan = { roaming: true };
+  assert.match(progressExplanation(), /捕獲の試行回数/);
+});
+
 test("Japanese raid timeout diagnostics explain the pause", () => {
   const runtime = {};
   const { diagnostic } = sourceFunctions(["diagnostic"], {
@@ -102,11 +113,11 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.18", () => {
-  assert.equal(packageJson.version, "0.17.18");
-  assert.ok(source.includes("// @version      0.17.18"));
-  assert.ok(source.includes('const VERSION = "0.17.18"'));
-  assert.ok(viteConfig.includes('version: "0.17.18"'));
+test("userscript and development metadata share version 0.17.19", () => {
+  assert.equal(packageJson.version, "0.17.19");
+  assert.ok(source.includes("// @version      0.17.19"));
+  assert.ok(source.includes('const VERSION = "0.17.19"'));
+  assert.ok(viteConfig.includes('version: "0.17.19"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.18
+// @version      0.17.19
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.18";
+  const VERSION = "0.17.19";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -5110,6 +5110,7 @@
       .pca-modal{display:none;position:fixed;inset:0;z-index:2147483646;align-items:flex-start;justify-content:center;padding:var(--pca-dock-top,12px) 24px 12px}.pca-modal-shade{position:absolute;inset:0;border:0;background:#050711b8;cursor:default}.pca-dialog{position:relative;width:min(620px,calc(100vw - 32px));max-height:min(calc(100vh - var(--pca-dock-top,12px) - 12px),760px);display:flex;flex-direction:column;background:#151827;border:1px solid #46506c;border-radius:14px;box-shadow:0 20px 60px #000b;overflow:hidden}#${PANEL_ID}:not(.collapsed) .pca-modal{display:flex}
       #${PANEL_ID}.floating .pca-modal{pointer-events:none;padding:0}#${PANEL_ID}.floating .pca-modal-shade{display:none}#${PANEL_ID}.floating .pca-dialog{position:fixed;pointer-events:auto;resize:both;min-width:min(360px,calc(100vw - 24px));min-height:min(240px,calc(100vh - 24px));max-width:calc(100vw - 24px);max-height:calc(100vh - 24px)}#${PANEL_ID}.floating .pca-head{cursor:move;touch-action:none}
       .pca-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#20253a;border-bottom:1px solid #343b56;user-select:none}.pca-head b{flex:1}.pca-head button{cursor:pointer}.pca-ver{color:#8ea0ca;font-size:11px}.pca-project-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #536080;border-radius:8px;color:#dbe5ff;background:#2b3350;text-decoration:none}.pca-project-icon:hover{background:#3a466c}.pca-project-icon svg{width:17px;height:17px;fill:currentColor}.pca-link-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+      .pca-progress-info{display:inline-block;position:relative;margin-left:3px}.pca-progress-info button{border:0;background:transparent;color:#a9b9e4;padding:0 3px;cursor:pointer}.pca-progress-info .pca-progress-tip{display:none;position:absolute;z-index:10;top:100%;left:0;width:240px;padding:8px;border:1px solid #536080;border-radius:8px;background:#20253a;color:#eef2ff;white-space:normal;box-shadow:0 3px 10px #0008}.pca-progress-info:hover .pca-progress-tip,.pca-progress-info:focus-within .pca-progress-tip,.pca-progress-info.open .pca-progress-tip{display:block}
       .pca-body{overflow:auto;min-height:0}.pca-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;padding:8px 12px;background:#181d2d;border-bottom:1px solid #343b56}.pca-summary span{color:#8fa0c6;min-width:0}.pca-summary b{color:#eef2ff;margin-left:5px}.pca-summary-main{display:contents}.pca-summary-extra{display:contents}
       .pca-tabs{display:flex;overflow-x:auto;background:#181c2c;border-bottom:1px solid #343b56;padding:0 6px}.pca-tab{flex:0 0 auto;border:0;border-bottom:2px solid transparent;background:transparent;color:#94a3c8;padding:9px 8px;cursor:pointer}.pca-tab:hover{color:#dbe5ff}.pca-tab.active{color:#fff;border-bottom-color:#6f9cff;background:#20263a}
       .pca-tabpanel{display:none;padding:10px 12px}.pca-tabpanel.active{display:block}
@@ -5243,6 +5244,12 @@
       }
       const action = event.target.closest("[data-act]")?.dataset.act;
       if (!action) return;
+      if (action === "progress-info") {
+        const container = event.target.closest(".pca-progress-info");
+        const open = container.classList.toggle("open");
+        event.target.closest("button").setAttribute("aria-expanded", String(open));
+        return;
+      }
       if (action === "collapse") {
         settings.collapsed = !settings.collapsed;
         saveSettings();
@@ -5409,7 +5416,17 @@
   }
 
   function statusSummaryHtml() {
-    return `<div class="pca-summary" aria-label="${t("statusTitle")}"><div class="pca-summary-main"><span>${t("task")}<b data-status="mode">${t("idle")}</b></span><span>${t("target")}<b data-status="target">—</b></span><span>${t("progress")}<b data-status="attempts">0</b></span></div><div class="pca-summary-extra"><span>${t("place")}<b data-status="place">—</b></span><span>${t("buffs")}<b data-status="buffs">—</b></span><span><span data-status="team-label">${t("fifthTeam")}</span><b data-status="team" class="pca-team">${t("notGenerated")}</b></span><button type="button" class="pca-btn" data-act="fixed-manual" hidden>${language() === "ja" ? "専用チームを編集" : language() === "en" ? "Edit zone team" : "手动换队"}</button></div></div>`;
+    return `<div class="pca-summary" aria-label="${t("statusTitle")}"><div class="pca-summary-main"><span>${t("task")}<b data-status="mode">${t("idle")}</b></span><span>${t("target")}<b data-status="target">—</b></span><span>${t("progress")}<span class="pca-progress-info"><button type="button" data-act="progress-info" aria-label="${t("progress")} の説明" aria-expanded="false" aria-describedby="pca-progress-tip">ⓘ</button><span id="pca-progress-tip" class="pca-progress-tip" data-progress-tip></span></span><b data-status="attempts">0</b></span></div><div class="pca-summary-extra"><span>${t("place")}<b data-status="place">—</b></span><span>${t("buffs")}<b data-status="buffs">—</b></span><span><span data-status="team-label">${t("fifthTeam")}</span><b data-status="team" class="pca-team">${t("notGenerated")}</b></span><button type="button" class="pca-btn" data-act="fixed-manual" hidden>${language() === "ja" ? "専用チームを編集" : language() === "en" ? "Edit zone team" : "手动换队"}</button></div></div>`;
+  }
+
+  function progressExplanation() {
+    if (language() !== "ja") return language() === "en" ? "This counter depends on the current task and may reset when the target changes." : "计数取决于当前任务，目标改变时可能重置。";
+    if (runtime.mode === "idle") return "タスク開始後の試行回数です。数え方はタスクによって変わります。";
+    if (runtime.targetPlan?.orbFarm) return "前提アイテム集めのためにルートをやり直した回数です。";
+    if (runtime.targetPlan?.roaming) return "現在の徘徊ポケモンに対する捕獲の試行回数です。";
+    if (runtime.targetPlan?.special) return "現在の固定地点で記録された挑戦回数です。";
+    if (runtime.mode === "push") return "ストーリーの現在の章で記録された敗北数です。";
+    return "現在の目標に対する試行回数です。野生の出現地点や固定イベントの処理に応じて増えます。目標が変わるとリセットされる場合があります。";
   }
 
   function selectPanelTab(panel, tab) {
@@ -5631,6 +5648,7 @@
       attemptText += language() === "ja" ? ` · 連敗 ${runtime.specialFight.losses}/3` : language() === "en" ? ` · Losses ${runtime.specialFight.losses}/3` : ` · 连败 ${runtime.specialFight.losses}/3`;
     }
     panel.querySelectorAll('[data-status="attempts"]').forEach((node) => { node.textContent = attemptText; });
+    panel.querySelectorAll('[data-progress-tip]').forEach((node) => { node.textContent = progressExplanation(); });
     const activeBuffs = Object.values(save?.buffs || {}).filter((buff) => buff?.until > Date.now()).map((buff) => {
       const left = Math.max(0, buff.until - Date.now());
       return `${berryLabel(BERRIES[buff.key]) || buff.key} ${Math.ceil(left / 60_000)} ${t("minutes")}`;
