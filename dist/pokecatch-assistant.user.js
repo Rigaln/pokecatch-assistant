@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.16
+// @version      0.17.17
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.16";
+  const VERSION = "0.17.17";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -1871,18 +1871,18 @@
           { timeout: 15_000, label: language() === "en" ? "daily raid entry" : "每日团体战入口" },
         );
       } catch {
-        deferDailyRaidCheck(language() === "en"
+        deferDailyRaidCheck(language() === "ja" ? "レイドの入口を開けません。現在のタスクを続け、5分後に再試行します。" : language() === "en"
           ? "Daily raid entry is still unavailable; retrying in five minutes"
           : "每日团体战入口暂时不可用，继续当前任务并在5分钟后重试");
         return;
       }
 
       if (entry.type === "login") {
-        finishDailyRaidCheck(date, language() === "en" ? "Daily raid skipped: sign in to the game first" : "今日团体战已跳过：请先登录游戏账号");
+        finishDailyRaidCheck(date, language() === "ja" ? "デイリーレイドをスキップしました。先にゲームにログインしてください。" : language() === "en" ? "Daily raid skipped: sign in to the game first" : "今日团体战已跳过：请先登录游戏账号");
         return;
       }
       if (entry.type === "empty") {
-        finishDailyRaidCheck(date, language() === "en" ? "Daily raid is not available yet" : "今日没有可用团体战或尚未解锁");
+        finishDailyRaidCheck(date, language() === "ja" ? "利用できるデイリーレイドがないか、まだ解放されていません。" : language() === "en" ? "Daily raid is not available yet" : "今日没有可用团体战或尚未解锁");
         return;
       }
       if (entry.type === "draw") {
@@ -1903,19 +1903,19 @@
           { timeout: 15_000, label: language() === "en" ? "daily raid list" : "每日团体战列表" },
         );
       } catch {
-        deferDailyRaidCheck(language() === "en"
+        deferDailyRaidCheck(language() === "ja" ? "レイドのデータを取得できません。5分後に再試行します。" : language() === "en"
           ? "Daily raid data is still unavailable; retrying in five minutes"
           : "团体战数据暂时不可用，5分钟后重试");
         return;
       }
 
       if (root.querySelector("[data-p]")) {
-        finishDailyRaidCheck(date, language() === "en" ? "Daily raid skipped: sign in to the game first" : "今日团体战已跳过：请先登录游戏账号");
+        finishDailyRaidCheck(date, language() === "ja" ? "デイリーレイドをスキップしました。先にゲームにログインしてください。" : language() === "en" ? "Daily raid skipped: sign in to the game first" : "今日团体战已跳过：请先登录游戏账号");
         return;
       }
       const available = [...root.querySelectorAll("[data-raid-go]")].find((button) => !button.disabled);
       if (!available) {
-        finishDailyRaidCheck(date, language() === "en" ? "Today's available raids are complete" : "今日可用团体战已完成");
+        finishDailyRaidCheck(date, language() === "ja" ? "今日利用できるレイドは完了しています。" : language() === "en" ? "Today's available raids are complete" : "今日可用团体战已完成");
         return;
       }
 
@@ -1962,7 +1962,7 @@
         { timeout: 10_000, label: language() === "en" ? "enter daily raid" : "进入每日团体战" },
       );
       runtime.dailyRaidActiveRegion = event.reg || region;
-      log(language() === "en" ? `Daily raid started: ${t(region)}` : `已优先开始每日团体战：${t(region)}`);
+      log(language() === "ja" ? `デイリーレイドを開始しました：${t(region)}` : language() === "en" ? `Daily raid started: ${t(region)}` : `已优先开始每日团体战：${t(region)}`);
     });
   }
 
@@ -3353,6 +3353,7 @@
   const ELITE_ITEM_SOURCES = DATA.eliteItemSources;
 
   function roadItemName(key) {
+    if (language() === "ja") return ({ "adamant-orb": "こんごうだま", "lustrous-orb": "しらたま", "griseous-orb": "はっきんだま", gracidea: "グラシデアのはな", "light-stone": "ライトストーン", "dark-stone": "ダークストーン", "burn-drive": "ブレイズカセット", "chill-drive": "フリーズカセット", "shock-drive": "イナズマカセット", "douse-drive": "アクアカセット", "reveal-glass": "うつしかがみ" })[key] || key;
     return ROAD_ITEM_NAMES[key]?.[language() === "en" ? 1 : 0] || key;
   }
 
@@ -3611,11 +3612,11 @@
     const needed = rule.team?.length || 1;
     const selected = pick(current);
     if (selected.length === needed) return { answer: selected[0] };
-    if (settings.lockTeam5 || runtime.userTeamOverride) return { reason: language() === "en"
+    if (settings.lockTeam5 || runtime.userTeamOverride) return { reason: language() === "ja" ? "必要なポケモンを現在のチームに入れてください" : language() === "en"
       ? "Add the required Pokémon to the active team" : "将碑文要求的宝可梦加入当前出战队伍" };
     const choices = settings.candidatePool.enabled ? preferredTeamCandidates(save) : ready;
     const required = pick(choices);
-    if (required.length < needed) return { reason: language() === "en"
+    if (required.length < needed) return { reason: language() === "ja" ? "出場可能な候補に碑文に必要なポケモンがいません" : language() === "en"
       ? "Required Pokémon unavailable in the eligible candidate pool" : "当前可出战候选池缺少碑文要求的成员" };
     const lineup = [...required];
     for (const mon of [...current, ...choices]) {
@@ -3628,6 +3629,14 @@
   function inscriptionStatus(save, key) {
     const rule = INSCRIPTION_RULES[key];
     if (!rule) return t("specialConditionLocked");
+    if (language() === "ja") {
+      if (rule.wait) return "碑文：壁の前で2分待つ";
+      const missing = (rule.team || []).filter((id) => !ownsSpecialPrerequisite(save, id));
+      const task = rule.team ? `碑文に必要なチーム：${rule.team.map(legendaryName).join("、")}` : `碑文：${rule.type === "fighting" ? "かくとう" : "ひこう"}タイプのポケモンを見せる`;
+      if (missing.length) return `${task}（未所持：${missing.map(legendaryName).join("、")}）`;
+      const option = currentRegion(save) === DATA.specialZones.find((zone) => zone.condition?.key === key)?.region ? inscriptionCandidates(save, rule) : {};
+      return option.reason ? `${task}；${option.reason}` : task;
+    }
     const en = language() === "en";
     if (rule.wait) return en ? "Inscription: wait at the wall" : "碑文：原地等待两分钟";
     const missing = (rule.team || []).filter((id) => !ownsSpecialPrerequisite(save, id));
@@ -3642,6 +3651,14 @@
 
   function elitePrerequisiteStatus(save, rule) {
     const mon = legendaryName(rule.zone);
+    if (language() === "ja") {
+      const remaining = [`${mon}のエリート${rule.tier}段階を倒す`];
+      if (!ownsSpecialPrerequisite(save, rule.zone)) remaining.push(`${mon}の所持が必要`);
+      if (!save.adv.badges?.includes(ELITE_UNLOCK_BADGE)) remaining.push("フォレストバッジを入手して地下通路を解放する");
+      const base = DATA.specialZones.find((zone) => zone.id === rule.zone);
+      if (base) remaining.push(specialTimingStatus(save, base));
+      return remaining.filter(Boolean).join("；");
+    }
     const en = language() === "en";
     const remaining = [en ? `Defeat ${mon} at Elite ${rule.tier}` : `击败${mon}精英第 ${rule.tier} 阶`];
     if (!ownsSpecialPrerequisite(save, rule.zone)) remaining.push(en ? `Own ${mon}` : `需要拥有${mon}`);
@@ -3877,7 +3894,7 @@
   async function legendaryCollectionTick(save, collectMissing) {
     const old = runtime.targetPlan;
     if (old?.special && isSpecialComplete(save, old.speciesId)) {
-      notifyUser("神兽捕获成功", `${species(old.speciesId)?.n || old.speciesId}已登记图鉴`);
+      notifyUser(language() === "ja" ? "伝説のポケモンを捕獲しました" : "神兽捕获成功", language() === "ja" ? `${pokemonDisplayName(old.speciesId)}を図鑑に登録しました` : `${species(old.speciesId)?.n || old.speciesId}已登记图鉴`);
       clearCollectionTarget();
     }
 
@@ -4299,7 +4316,7 @@
     const finalRegionChapter = DATA.chapters.filter((item) => item.region === region).at(-1);
     const finalBadge = finalRegionChapter?.boss?.badge;
     if (frontier === finalRegionChapter?.index && finalBadge && save.adv.badges?.includes(finalBadge)) {
-      notifyUser("当前地区推图完成", `${finalRegionChapter.name}已经通关。`);
+      notifyUser(language() === "ja" ? "現在の地域をクリアしました" : "当前地区推图完成", language() === "ja" ? `${chapterDisplayName(finalRegionChapter.index)}をクリアしました。` : `${finalRegionChapter.name}已经通关。`);
       log(language() === "ja" ? `現在の地域を完了しました：${chapterDisplayName(finalRegionChapter.index)}` : `当前地区已完成：${finalRegionChapter.name}`);
       stopMode();
       return;
@@ -4351,7 +4368,7 @@
           targetLevel: chapter(frontier)?.ace,
           chapterIndex: frontier,
         });
-        notifyUser("阵容需要调整", `同一章节连续失败，重新配置${chapter(frontier)?.name || "当前章节"}阵容。`);
+        notifyUser(language() === "ja" ? "チームを再編成します" : "阵容需要调整", language() === "ja" ? `同じ章で連敗したため、${chapterDisplayName(frontier)}のチームを再編成します。` : `同一章节连续失败，重新配置${chapter(frontier)?.name || "当前章节"}阵容。`);
         await exclusive("失败后重新配队", () => applyRecommendedTeam(plan, "连续失败后调整"));
       }
     }
@@ -4449,10 +4466,10 @@
 
       const name = species(currentRoamerId)?.n || String(currentRoamerId);
       if (transition.caught) {
-        notifyUser("神兽捕获成功", `${name}已从实时列表移除，并已确认捕获。`);
+        notifyUser(language() === "ja" ? "伝説のポケモンを捕獲しました" : "神兽捕获成功", language() === "ja" ? `${pokemonDisplayName(currentRoamerId)}の捕獲を確認しました。` : `${name}已从实时列表移除，并已确认捕获。`);
         log(language() === "ja" ? `${pokemonDisplayName(currentRoamerId)}を捕獲しました。次の目標を再検討します` : `${name}已捕获，结束当前神兽目标并重新规划`);
       } else {
-        notifyUser("神兽已离开", `${name}已从实时列表移除，未发现捕获记录。`);
+        notifyUser(language() === "ja" ? "徘徊ポケモンがいなくなりました" : "神兽已离开", language() === "ja" ? `${pokemonDisplayName(currentRoamerId)}が一覧から消えました。捕獲記録は確認できませんでした。` : `${name}已从实时列表移除，未发现捕获记录。`);
         log(language() === "ja" ? `${pokemonDisplayName(currentRoamerId)}がいなくなりました。次の目標を再検討します` : `${name}停留到期或已离开，结束当前神兽目标并重新规划`);
       }
       delete runtime.lastRoamTries[currentRoamerId];
@@ -4598,7 +4615,7 @@
           return;
         }
         runtime.paused = true;
-        notifyUser("自动捕获目标已完成", "当前范围只剩进化、孵蛋、交换、特殊事件或条件尚未满足的目标。 ");
+        notifyUser(language() === "ja" ? "自動捕獲の目標が完了しました" : "自动捕获目标已完成", language() === "ja" ? "現在の範囲には、進化・孵化・交換・特殊イベントまたは未達成の条件が必要な目標だけが残っています。" : "当前范围只剩进化、孵蛋、交换、特殊事件或条件尚未满足的目标。 ");
         log(language() === "ja" ? "自動で捕獲できる未捕獲の目標がないため、待機中です" : "没有可自动刷取的缺失目标，已进入等待状态");
         return;
       }
@@ -5392,7 +5409,7 @@
   }
 
   function statusSummaryHtml() {
-    return `<div class="pca-summary" aria-label="${t("statusTitle")}"><div class="pca-summary-main"><span>${t("task")}<b data-status="mode">${t("idle")}</b></span><span>${t("target")}<b data-status="target">—</b></span><span>${t("progress")}<b data-status="attempts">0</b></span></div><div class="pca-summary-extra"><span>${t("place")}<b data-status="place">—</b></span><span>${t("buffs")}<b data-status="buffs">—</b></span><span><span data-status="team-label">${t("fifthTeam")}</span><b data-status="team" class="pca-team">${t("notGenerated")}</b></span><button type="button" class="pca-btn" data-act="fixed-manual" hidden>${language() === "en" ? "Edit zone team" : "手动换队"}</button></div></div>`;
+    return `<div class="pca-summary" aria-label="${t("statusTitle")}"><div class="pca-summary-main"><span>${t("task")}<b data-status="mode">${t("idle")}</b></span><span>${t("target")}<b data-status="target">—</b></span><span>${t("progress")}<b data-status="attempts">0</b></span></div><div class="pca-summary-extra"><span>${t("place")}<b data-status="place">—</b></span><span>${t("buffs")}<b data-status="buffs">—</b></span><span><span data-status="team-label">${t("fifthTeam")}</span><b data-status="team" class="pca-team">${t("notGenerated")}</b></span><button type="button" class="pca-btn" data-act="fixed-manual" hidden>${language() === "ja" ? "専用チームを編集" : language() === "en" ? "Edit zone team" : "手动换队"}</button></div></div>`;
   }
 
   function selectPanelTab(panel, tab) {
