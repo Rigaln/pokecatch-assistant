@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.7
+// @version      0.17.8
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -24,7 +24,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.7";
+  const VERSION = "0.17.8";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -705,7 +705,14 @@
   }
 
   function pokemonDisplayName(id) {
-    if (language() === "ja") return window.I18N_DATA?.ja?.pokemon?.[id]?.[0] || JAPANESE_POKEMON_NAMES[id] || species(id)?.n || String(id);
+    if (language() === "ja") {
+      const direct = window.I18N_DATA?.ja?.pokemon?.[id]?.[0] || JAPANESE_POKEMON_NAMES[id];
+      if (direct) return direct;
+      const number = species(id)?.d || "";
+      const match = String(number).match(/^(\d+)-(.+)$/);
+      if (match && JAPANESE_POKEMON_NAMES[match[1]]) return `${JAPANESE_POKEMON_NAMES[match[1]]}（${match[2]}）`;
+      return species(id)?.n || String(id);
+    }
     return species(id)?.n || String(id);
   }
 
@@ -2345,7 +2352,7 @@
       root.textContent = t("duplicateKeepIdle");
       return;
     }
-    root.textContent = language() === "en"
+    root.textContent = language() === "ja" ? `${progress.done}/${progress.total} · 変更 ${progress.changed} · スキップ ${progress.skipped}${progress.cancelled ? " · 中止" : ""}` : language() === "en"
       ? `${progress.done}/${progress.total} · changed ${progress.changed} · skipped ${progress.skipped}${progress.cancelled ? " · cancelled" : ""}`
       : `${progress.done}/${progress.total} · 已更改${progress.changed} · 跳过${progress.skipped}${progress.cancelled ? " · 已取消" : ""}`;
   }
@@ -2731,7 +2738,7 @@
     if (condition.kind === "owns") {
       const missing = (condition.ids || []).filter((id) => !ownsSpecialPrerequisite(save, id));
       return missing.length
-        ? { met: false, reason: `${language() === "en" ? "Needs" : "需要拥有"} ${missing.map((id) => species(id)?.n || id).join("、")}` }
+        ? { met: false, reason: language() === "ja" ? `${missing.map(pokemonDisplayName).join("、")}が必要` : `${language() === "en" ? "Needs" : "需要拥有"} ${missing.map((id) => species(id)?.n || id).join("、")}` }
         : { met: true, reason: "" };
     }
     if (condition.kind === "all") {
@@ -2745,17 +2752,17 @@
       if (condition.item === "auroraticket") {
         const floor = Math.max(Number(save.tower?.top || 0), Number(save.tower?.best?.floor || 0));
         const bp = Number(save.tower?.bp || 0);
-        return { met: false, reason: language() === "en"
+        return { met: false, reason: language() === "ja" ? `しんぴのチケット：バトルタワーショップ · ${floor}/40階 · ${bp}/1000 BP` : language() === "en"
           ? `AuroraTicket: Battle Tower shop · floor ${floor}/40 · ${bp}/1000 BP`
           : `诞生之岛船票：对战塔商店兑换 · 楼层 ${floor}/40 · 对战点 ${bp}/1000` };
       }
       if (ROAD_ITEM_NAMES[condition.item] && save.adv.gifts?.[condition.item]) {
         const title = roadItemName(condition.item);
-        return { met: false, reason: language() === "en"
+        return { met: false, reason: language() === "ja" ? `${title}は入手済みですが、現在は所持していません` : language() === "en"
           ? `${title} was already found and is now missing from inventory`
           : `${title}已拾取过，但当前库存中没有` };
       }
-      return { met: false, reason: condition.text || `${language() === "en" ? "Needs item" : "需要道具"} ${condition.item}` };
+      return { met: false, reason: language() === "ja" ? `道具が必要：${condition.item}` : condition.text || `${language() === "en" ? "Needs item" : "需要道具"} ${condition.item}` };
     }
     if (condition.kind === "door") {
       const met = Boolean(save.zoneDoors?.[condition.key]);
@@ -2766,7 +2773,7 @@
     if (condition.kind === "league") {
       const badge = DATA.chapters.find((item) => item.region === condition.region && item.boss?.champion)?.boss?.badge;
       const met = Boolean(badge && save.adv.badges?.includes(badge));
-      return { met, reason: met ? "" : (condition.text || t("specialConditionLocked")) };
+      return { met, reason: met ? "" : (language() === "ja" ? `${t(condition.region)}リーグの制覇が必要` : condition.text || t("specialConditionLocked")) };
     }
     if (["dex", "type", "types", "count"].includes(condition.kind)) {
       const ids = roadDexConditionIds(condition, special);
@@ -2802,7 +2809,7 @@
     if (!regionChapters.length) blockers.push(t("specialRegionLocked"));
     if (!regionInCollectionScope(save, special.region)) blockers.push(t("specialOutsideScope"));
     if (special.badge && !save.adv.badges?.includes(special.badge)) {
-      blockers.push(language() === "en" ? `Needs badge: ${special.badgeName || special.badge}`
+      blockers.push(language() === "ja" ? `必要なバッジ：${window.I18N?.ja?.[special.badge] || special.badge}` : language() === "en" ? `Needs badge: ${special.badgeName || special.badge}`
         : `需要徽章：${special.badgeName || special.badge}`);
     }
     if (!insideNormalSpecial(save, special.id)) {
@@ -2857,11 +2864,11 @@
     const night = currentDaytimePhase(save) === "night";
     if (special.moon && (!night || specialMoonAt(now) !== special.moon)) {
       const full = special.moon === "full";
-      return language() === "en" ? (full ? "Wait for a full-moon night" : "Wait for a new-moon night")
+      return language() === "ja" ? (full ? "満月の夜を待っています" : "新月の夜を待っています") : language() === "en" ? (full ? "Wait for a full-moon night" : "Wait for a new-moon night")
         : (full ? "等待满月夜" : "等待新月夜");
     }
     if (special.when && (special.when === "night") !== night) {
-      return language() === "en" ? `Wait for ${special.when}` : (special.when === "night" ? "等待夜间" : "等待白天（含早晨）");
+      return language() === "ja" ? (special.when === "night" ? "夜を待っています" : "昼を待っています") : language() === "en" ? `Wait for ${special.when}` : (special.when === "night" ? "等待夜间" : "等待白天（含早晨）");
     }
     return "";
   }
@@ -3567,7 +3574,7 @@
   const ELITE_UNLOCK_BADGE = "Forêt";
 
   function legendaryName(id) {
-    return species(id)?.n || String(id);
+    return language() === "ja" ? pokemonDisplayName(id) : species(id)?.n || String(id);
   }
 
   function inscriptionCandidates(save, rule) {
@@ -3917,6 +3924,12 @@
   }
 
   function legendaryManualStatus(save, id) {
+    if (language() === "ja") {
+      if (id === 489) return "育て屋：フィオネのタマゴを孵化する";
+      if (id === 490) return "シンオウリーグ制覇後、海のルートでタマゴを入手して孵化する";
+      if (id === 493) return "ワールドボス：解放後にゲーム内で「はじまりのま」に挑戦する";
+      if (species(id)?.u === 493) return "地下通路で対応するプレートを入手し、アルセウスのフォルムを変える";
+    }
     if (id === 489) return language() === "en" ? "Day Care: hatch a Phione egg" : "寄放屋：玛纳霏或霏欧纳配合百变怪产蛋后孵化";
     if (id === 490) return language() === "en" ? "After the Sinnoh League: sea-route egg drop, then hatch" : "神奥冠军后：220／223／226号水路掉蛋后孵化";
     if (id === 493) return language() === "en" ? "World Boss: Hall of Origin, when the game opens it" : "世界首领：初始之间，开放后从游戏活动页挑战";
@@ -5509,16 +5522,16 @@
     if (!automatic.length) {
       const waiting = runtime.waitingPlan;
       root.innerHTML = waiting
-        ? `<div class="pca-target warn"><span>${escapeHtml(t("waitingCondition"))}</span><small>${escapeHtml(`${species(waiting.speciesId)?.n || waiting.speciesId} · ${new Date(waiting.availableAt).toLocaleString()}`)}</small></div>`
+        ? `<div class="pca-target warn"><span>${escapeHtml(t("waitingCondition"))}</span><small>${escapeHtml(`${pokemonDisplayName(waiting.speciesId)} · ${new Date(waiting.availableAt).toLocaleString()}`)}</small></div>`
         : `<div class="pca-note">${escapeHtml(t("queueEmpty"))}</div>`;
       return;
     }
     root.innerHTML = automatic.map((plan, index) => {
       const condition = [plan.phase, plan.weather].filter(Boolean).join(" / ");
       const region = chapter(plan.chapter)?.region;
-      const state = `${region ? `${t(region)} · ` : ""}${plan.chapterName} · ${plan.zone}${condition ? ` · ${condition}` : ""}`;
+      const state = `${region ? `${t(region)} · ` : ""}${language() === "ja" ? chapterDisplayName(plan.chapter) : plan.chapterName} · ${language() === "ja" ? (JAPANESE_ZONE_NAMES[plan.sourceZone] || window.I18N?.ja?.[plan.sourceZone] || plan.zone) : plan.zone}${condition ? ` · ${condition}` : ""}`;
       const active = runtime.targetPlan?.speciesId === plan.speciesId ? " valid" : "";
-      return `<div class="pca-target${active}"><span>${index + 1}. #${escapeHtml(speciesDisplayNumber(plan.speciesId))} ${escapeHtml(species(plan.speciesId)?.n || plan.speciesId)}</span><small>${escapeHtml(state)}</small></div>`;
+      return `<div class="pca-target${active}"><span>${index + 1}. #${escapeHtml(speciesDisplayNumber(plan.speciesId))} ${escapeHtml(pokemonDisplayName(plan.speciesId))}</span><small>${escapeHtml(state)}</small></div>`;
     }).join("");
   }
 
@@ -5526,7 +5539,7 @@
     const root = document.querySelector("#pca-scope-summary");
     if (!root || !save) return;
     const regions = collectionScopeRegions(save).map((region) => t(region));
-    root.textContent = `${t("region")}：${regions.join(language() === "en" ? ", " : "、") || (language() === "en" ? "None selected" : "未选择地区")}`;
+    root.textContent = `${t("region")}：${regions.join(language() === "en" ? ", " : "、") || (language() === "ja" ? "未選択" : language() === "en" ? "None selected" : "未选择地区")}`;
   }
 
   function renderStatus() {
@@ -5548,7 +5561,7 @@
     });
     const raidEvent = save?.adv?.event?.raid ? save.adv.event : null;
     const targetName = runtime.dailyRaidActiveRegion || raidEvent
-      ? `${t("dailyRaid")}${raidEvent?.id ? ` · ${species(raidEvent.id)?.n || raidEvent.id}` : ""}`
+      ? `${t("dailyRaid")}${raidEvent?.id ? ` · ${pokemonDisplayName(raidEvent.id)}` : ""}`
       : runtime.target === "roam:waiting"
         ? t("waitingRoamers")
         : runtime.targetPlan?.independent ? runtime.targetPlan.label
@@ -5560,7 +5573,7 @@
     panel.querySelectorAll('[data-status="place"]').forEach((node) => {
       node.textContent = runtime.dailyRaidActiveRegion || raidEvent
         ? `${t("dailyRaid")} · ${t(runtime.dailyRaidActiveRegion || raidEvent?.reg)}`
-        : `${chapterDisplayName(save?.adv?.chapter)}${runtime.targetPlan?.zone ? ` / ${runtime.targetPlan.zone}` : ""}`;
+        : `${chapterDisplayName(save?.adv?.chapter)}${runtime.targetPlan?.zone ? ` / ${language() === "ja" ? (JAPANESE_ZONE_NAMES[runtime.targetPlan.sourceZone] || window.I18N?.ja?.[runtime.targetPlan.sourceZone] || runtime.targetPlan.zone) : runtime.targetPlan.zone}` : ""}`;
     });
     let attemptText = runtime.targetPlan?.orbFarm
       ? (language() === "ja" ? `再開 ${runtime.attempts} 回` : language() === "en" ? `Restarts: ${runtime.attempts}` : `重开 ${runtime.attempts} 轮`)
