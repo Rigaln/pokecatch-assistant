@@ -7,6 +7,7 @@
 // @downloadURL  https://raw.githubusercontent.com/stdAri/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @match        https://pokecatch-online.netlify.app/*
 // @match        https://pokecatch-online.pages.dev/*
+// @match        https://pokecatch-online.app/*
 // @run-at       document-idle
 // @grant        GM_notification
 // ==/UserScript==

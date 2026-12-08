@@ -52,6 +52,7 @@ export default defineConfig({
         match: [
           "https://pokecatch-online.netlify.app/*",
           "https://pokecatch-online.pages.dev/*",
+          "https://pokecatch-online.app/*",
         ],
         "run-at": "document-idle",
         grant: ["GM_notification"],
