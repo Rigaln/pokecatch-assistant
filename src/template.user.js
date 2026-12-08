@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.15
+// @version      0.17.16
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.15";
+  const VERSION = "0.17.16";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -487,7 +487,7 @@
     clearTimeout(runtime.debugFlushTimer);
     runtime.debugFlushTimer = setTimeout(() => {
       runtime.debugFlushTimer = null;
-      persistDebugRun().catch((error) => log(`调试记录保存失败：${error.message}`, "error"));
+      persistDebugRun().catch((error) => log(language() === "ja" ? `デバッグ記録の保存に失敗：${error.message}` : `调试记录保存失败：${error.message}`, "error"));
     }, 400);
   }
 
@@ -1641,7 +1641,7 @@
       if (strictSimulation.clear) return { team, simulation: strictSimulation };
       return optimizeChapterTeamCooperatively(save, candidates, initial, chapterIndex, scoreOptions, excludedSignatures);
     } catch (error) {
-      log(`后台战斗模拟不可用，改用限量计算：${error.message}`);
+      log(language() === "ja" ? `バックグラウンドの戦闘シミュレーションを利用できないため、計算量を制限して実行します：${error.message}` : `后台战斗模拟不可用，改用限量计算：${error.message}`);
       return optimizeChapterTeamCooperatively(save, candidates, initial, chapterIndex, scoreOptions, excludedSignatures);
     } finally {
       URL.revokeObjectURL(blobUrl);
@@ -2031,7 +2031,7 @@
       },{timeout:10_000,label:group.length?"进入普通宝可梦联盟":`进入章节${chapterIndex}`});
       if (settle) await jitter(500,900);
       const actual = readSave().adv.chapter;
-      log(`已进入：${chapter(actual)?.name || `章节${actual}`}`);
+      log(language() === "ja" ? `移動しました：${chapterDisplayName(actual)}` : `已进入：${chapter(actual)?.name || `章节${actual}`}`);
       return actual;
     } finally {
       runtime.expectedChapter = null;
@@ -2089,7 +2089,7 @@
       if (error.message !== `等待进入${plan.zone}超时`) throw error;
       return { entered: false, reason: language() === "en" ? "The game declined entry" : "游戏未接受进入请求，请查看地图详情" };
     }
-    log(`已进入特殊地点：${plan.zone}`);
+    log(language() === "ja" ? `特別な場所に入りました：${JAPANESE_ZONE_NAMES[plan.sourceZone] || plan.zone}` : `已进入特殊地点：${plan.zone}`);
     return { entered: true };
   }
 
@@ -2103,7 +2103,7 @@
         await switchChapter(reset.transitChapter);
       }
       reset.phase = "target";
-      log(`中转已完成，立即返回：${chapter(reset.targetChapter)?.name || `章节${reset.targetChapter}`}`);
+      log(language() === "ja" ? `中継が完了したため戻ります：${chapterDisplayName(reset.targetChapter)}` : `中转已完成，立即返回：${chapter(reset.targetChapter)?.name || `章节${reset.targetChapter}`}`);
       return false;
     }
 
@@ -2113,7 +2113,7 @@
     if (readSave().adv.chapter !== reset.targetChapter) return false;
 
     runtime.chapterReset = null;
-    log(`章节重置完成：${chapter(reset.targetChapter)?.name || `章节${reset.targetChapter}`}`);
+    log(language() === "ja" ? `章をリセットしました：${chapterDisplayName(reset.targetChapter)}` : `章节重置完成：${chapter(reset.targetChapter)?.name || `章节${reset.targetChapter}`}`);
     return true;
   }
 
@@ -2184,7 +2184,7 @@
           return { uid: mon.uid, id: mon.id, name: species(mon.id)?.n || mon.id, score: scored.score, reason: scored.reason };
         });
       } else {
-        log("后台配队期间章节或候选发生变化，已放弃过期模拟结果");
+        log(language() === "ja" ? "編成の計算中に章または候補が変わったため、古い結果を破棄しました" : "后台配队期间章节或候选发生变化，已放弃过期模拟结果");
       }
       delete plan.optimization;
     }
@@ -2203,7 +2203,7 @@
     }
     renderStatus();
     if (settings.lockTeam5 || runtime.userTeamOverride) {
-      log(`第五队已锁定，仅生成推荐：${plan.details.map((item) => item.name).join("、")}`);
+      log(language() === "ja" ? `チーム5は固定中のため、提案のみを生成しました：${plan.details.map((item) => pokemonDisplayName(item.id)).join("、")}` : `第五队已锁定，仅生成推荐：${plan.details.map((item) => item.name).join("、")}`);
       return;
     }
     if (plan.simulation && !plan.simulation.clear) {
@@ -3814,7 +3814,7 @@
     if (!run) return false;
     const { plan } = run;
     if (independentComplete(save, plan)) {
-      log(`${plan.label} · 已满足`);
+      log(language() === "ja" ? "前提条件を満たしました" : `${plan.label} · 已满足`);
       runtime.independentRun = null;
       clearCollectionTarget();
       return false;
@@ -4300,7 +4300,7 @@
     const finalBadge = finalRegionChapter?.boss?.badge;
     if (frontier === finalRegionChapter?.index && finalBadge && save.adv.badges?.includes(finalBadge)) {
       notifyUser("当前地区推图完成", `${finalRegionChapter.name}已经通关。`);
-      log(`当前地区已完成：${finalRegionChapter.name}`);
+      log(language() === "ja" ? `現在の地域を完了しました：${chapterDisplayName(finalRegionChapter.index)}` : `当前地区已完成：${finalRegionChapter.name}`);
       stopMode();
       return;
     }
@@ -4380,7 +4380,7 @@
       });
       if (plan.legendaryStory && !team.mons.length && settings.lockTeam5) return;
       await exclusive("配置全收集推图阵容", () => applyRecommendedTeam(team, `${plan.chapterName} · 解锁更多图鉴`));
-      log(`为全收集推进${plan.chapterName}；下一次章节解锁后立即重新扫描`);
+      log(language() === "ja" ? `図鑑収集のため${chapterDisplayName(plan.chapter)}を進行します。次の章の解放後に再検索します` : `为全收集推进${plan.chapterName}；下一次章节解锁后立即重新扫描`);
     }
   }
 
@@ -4396,7 +4396,7 @@
       const resettingRoamer = resettingRoamerId ? roamers.find((item) => item.id === resettingRoamerId) : null;
       if (resettingRoamerId && !resettingRoamer) {
         runtime.chapterReset = null;
-        log(`${species(resettingRoamerId)?.n || resettingRoamerId}已离开实时列表，取消未完成的章节重置`);
+        log(language() === "ja" ? `${pokemonDisplayName(resettingRoamerId)}が徘徊一覧から消えたため、章のリセットを中止しました` : `${species(resettingRoamerId)?.n || resettingRoamerId}已离开实时列表，取消未完成的章节重置`);
       } else {
         if (resettingRoamerId && roamingCaughtStatus(save, resettingRoamerId).caught) {
           diagnostic("神兽状态冲突", new Error(`${species(resettingRoamerId)?.n || resettingRoamerId}仍在实时列表，但 roam.caught 或图鉴已显示捕获`), {
@@ -4450,10 +4450,10 @@
       const name = species(currentRoamerId)?.n || String(currentRoamerId);
       if (transition.caught) {
         notifyUser("神兽捕获成功", `${name}已从实时列表移除，并已确认捕获。`);
-        log(`${name}已捕获，结束当前神兽目标并重新规划`);
+        log(language() === "ja" ? `${pokemonDisplayName(currentRoamerId)}を捕獲しました。次の目標を再検討します` : `${name}已捕获，结束当前神兽目标并重新规划`);
       } else {
         notifyUser("神兽已离开", `${name}已从实时列表移除，未发现捕获记录。`);
-        log(`${name}停留到期或已离开，结束当前神兽目标并重新规划`);
+        log(language() === "ja" ? `${pokemonDisplayName(currentRoamerId)}がいなくなりました。次の目標を再検討します` : `${name}停留到期或已离开，结束当前神兽目标并重新规划`);
       }
       delete runtime.lastRoamTries[currentRoamerId];
       runtime.target = null;
@@ -4538,7 +4538,7 @@
         || comparePriority(planPriority(save, preferred), planPriority(save, runtime.targetPlan)) < 0;
       if (shouldPreempt) {
         const oldName = runtime.targetPlan.moneyFarm ? t("moneyFarm") : species(runtime.targetPlan.speciesId)?.n;
-        log(`${species(preferred.speciesId)?.n || preferred.speciesId}优先级已生效，暂停${oldName || "当前目标"}并重新规划`);
+        log(language() === "ja" ? `${pokemonDisplayName(preferred.speciesId)}の優先順位を適用し、現在の目標を中断して再検討します` : `${species(preferred.speciesId)?.n || preferred.speciesId}优先级已生效，暂停${oldName || "当前目标"}并重新规划`);
         runtime.target = null;
         runtime.targetPlan = null;
         runtime.teamPlan = null;
@@ -4551,7 +4551,7 @@
         plan.chapter === runtime.targetPlan.chapter && plan.zone === runtime.targetPlan.zone
       ));
       if (!stillAvailable) {
-        log(`${species(runtime.targetPlan.speciesId)?.n || runtime.targetPlan.speciesId}当前昼夜或天气条件已变化，重新规划目标`);
+        log(language() === "ja" ? `${pokemonDisplayName(runtime.targetPlan.speciesId)}の時間帯または天候が変化したため、目標を再検討します` : `${species(runtime.targetPlan.speciesId)?.n || runtime.targetPlan.speciesId}当前昼夜或天气条件已变化，重新规划目标`);
         runtime.target = null;
         runtime.targetPlan = null;
         runtime.teamPlan = null;
@@ -4579,8 +4579,8 @@
           const waitingKey = farm ? `farm:${farm.chapter}` : `dex:waiting:${waiting.speciesId}:${waiting.availableAt}`;
           if (runtime.target !== waitingKey) {
             const condition = [waiting.phase, waiting.weather].filter(Boolean).join(" / ");
-            log(`等待${species(waiting.speciesId)?.n || waiting.speciesId}条件：${waiting.chapterName} · ${new Date(waiting.availableAt).toLocaleString()}${condition ? ` · ${condition}` : ""}`);
-            if (farm) log(`等待期间前往${farm.chapterName}刷钱；天气目标出现时立即让位`);
+            log(language() === "ja" ? `${pokemonDisplayName(waiting.speciesId)}の出現条件を待っています：${chapterDisplayName(waiting.chapter)} · ${new Date(waiting.availableAt).toLocaleString()}` : `等待${species(waiting.speciesId)?.n || waiting.speciesId}条件：${waiting.chapterName} · ${new Date(waiting.availableAt).toLocaleString()}${condition ? ` · ${condition}` : ""}`);
+            if (farm) log(language() === "ja" ? `待機中は${chapterDisplayName(farm.chapter)}でコインを集め、目標の出現時に切り替えます` : `等待期间前往${farm.chapterName}刷钱；天气目标出现时立即让位`);
           }
           runtime.target = waitingKey;
           runtime.targetPlan = farm;
@@ -4695,7 +4695,7 @@
     for (const choice of berryUseCandidates(save)) {
       const button = document.querySelector(`#bag-panel .bag-cell[data-k="${choice.key}"]`);
       if (!button) {
-        log(`${language() === "en" ? "Enabled" : "已启用"}${language() === "en" ? ` ${berryLabel(choice.info)}, but its page button is unavailable` : `${berryLabel(choice.info)}，但页面没有对应按钮`}`, "error");
+        log(language() === "ja" ? `${berryLabel(choice.info)}は有効ですが、画面に対応するボタンがありません` : `${language() === "en" ? "Enabled" : "已启用"}${language() === "en" ? ` ${berryLabel(choice.info)}, but its page button is unavailable` : `${berryLabel(choice.info)}，但页面没有对应按钮`}`, "error");
         continue;
       }
       if (button.disabled || button.getAttribute("aria-disabled") === "true") continue;
@@ -4731,7 +4731,7 @@
 
   async function tick() {
     if (runtime.busy) {
-      try { await captureDebugState(readSave()); } catch (error) { log(`调试状态采集失败：${error.message}`, "error"); }
+      try { await captureDebugState(readSave()); } catch (error) { log(language() === "ja" ? `デバッグ状態の取得に失敗：${error.message}` : `调试状态采集失败：${error.message}`, "error"); }
       renderStatus();
       return;
     }
@@ -5266,8 +5266,8 @@
       else if (action === "roam-up") moveRoamingPriority(Number(event.target.closest("[data-roamer]")?.dataset.roamer), -1);
       else if (action === "roam-down") moveRoamingPriority(Number(event.target.closest("[data-roamer]")?.dataset.roamer), 1);
       else if (action === "copydiag") navigator.clipboard.writeText(JSON.stringify(runtime.error || { status: t("noError"), build: gameBuild() }, null, 2));
-      else if (action === "debug-export") exportDebugRuns().catch((error) => log(`调试记录导出失败：${error.message}`, "error"));
-      else if (action === "debug-clear") clearDebugRuns().catch((error) => log(`调试记录清空失败：${error.message}`, "error"));
+      else if (action === "debug-export") exportDebugRuns().catch((error) => log(language() === "ja" ? `デバッグ記録の出力に失敗：${error.message}` : `调试记录导出失败：${error.message}`, "error"));
+      else if (action === "debug-clear") clearDebugRuns().catch((error) => log(language() === "ja" ? `デバッグ記録の削除に失敗：${error.message}` : `调试记录清空失败：${error.message}`, "error"));
     });
 
     panel.addEventListener("input", (event) => {
@@ -5321,7 +5321,7 @@
             try { startDebugRun(readSave(), "debug-enabled"); } catch { /* game save may not be ready yet */ }
             observeDebugBattle();
           } else if (runtime.debugRun) {
-            finishDebugRun("debug-disabled").catch((error) => log(`调试记录保存失败：${error.message}`, "error"));
+            finishDebugRun("debug-disabled").catch((error) => log(language() === "ja" ? `デバッグ記録の保存に失敗：${error.message}` : `调试记录保存失败：${error.message}`, "error"));
           }
         }
         saveSettings();
@@ -5358,7 +5358,7 @@
       if (selectSetting === "debugLimit") {
         settings.debugLimit = [20, 50, 100].includes(Number(event.target.value)) ? Number(event.target.value) : 20;
         saveSettings();
-        trimDebugRuns().then(refreshDebugRecent).catch((error) => log(`调试记录整理失败：${error.message}`, "error"));
+        trimDebugRuns().then(refreshDebugRecent).catch((error) => log(language() === "ja" ? `デバッグ記録の整理に失敗：${error.message}` : `调试记录整理失败：${error.message}`, "error"));
       }
       const region = event.target.dataset.region;
       if (region) {
@@ -5536,7 +5536,7 @@
     runtime.targetPlan = null;
     runtime.collectionQueueSignature = "";
     renderManualTargetPreview();
-    log(settings.manualTargets.length ? `手动优先目标：${settings.manualTargets.map((id) => species(id).n).join("、")}` : "已恢复自动缺失图鉴排序");
+    log(language() === "ja" ? (settings.manualTargets.length ? `手動で指定した優先目標：${settings.manualTargets.map(pokemonDisplayName).join("、")}` : "未捕獲図鑑の自動順序に戻しました") : settings.manualTargets.length ? `手动优先目标：${settings.manualTargets.map((id) => species(id).n).join("、")}` : "已恢复自动缺失图鉴排序");
   }
 
   function renderCollectionQueue() {
