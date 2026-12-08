@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.14
+// @version      0.17.15
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.14";
+  const VERSION = "0.17.15";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -4599,7 +4599,7 @@
         }
         runtime.paused = true;
         notifyUser("自动捕获目标已完成", "当前范围只剩进化、孵蛋、交换、特殊事件或条件尚未满足的目标。 ");
-        log("没有可自动刷取的缺失目标，已进入等待状态");
+        log(language() === "ja" ? "自動で捕獲できる未捕獲の目標がないため、待機中です" : "没有可自动刷取的缺失目标，已进入等待状态");
         return;
       }
       runtime.waitingPlan = null;
@@ -4706,7 +4706,7 @@
         const buff = activeBuffAt(current, choice.family);
         return Number(current.items?.[choice.key] || 0) < countBefore && buff?.key === choice.key;
       }, { timeout: 5_000, label: language() === "en" ? `${berryLabel(choice.info)} activation` : `${berryLabel(choice.info)}生效` });
-      log(language() === "en" ? `Auto-used: ${berryLabel(choice.info)}` : `自动使用：${berryLabel(choice.info)}`);
+      log(language() === "ja" ? `自動使用：${berryLabel(choice.info)}` : language() === "en" ? `Auto-used: ${berryLabel(choice.info)}` : `自动使用：${berryLabel(choice.info)}`);
       break;
     }
   }
@@ -4725,7 +4725,7 @@
       runtime.userTeamOverride = true;
       runtime.teamStatus = language() === "ja" ? "手動編成（現在の目標では上書きしません）" : "用户阵容（本目标不再覆盖）";
       runtime.lastTeamSignature = signature;
-      log("检测到用户修改第五队，本目标改用用户阵容");
+      log(language() === "ja" ? "チーム5の手動変更を検出したため、現在の目標では手動編成を使用します" : "检测到用户修改第五队，本目标改用用户阵容");
     }
   }
 
@@ -4831,7 +4831,7 @@
   function pauseMode() {
     if (runtime.mode === "idle") return;
     runtime.paused = !runtime.paused;
-    log(runtime.paused ? "任务已暂停" : "任务已继续");
+    log(language() === "ja" ? (runtime.paused ? "タスクを一時停止しました" : "タスクを再開しました") : runtime.paused ? "任务已暂停" : "任务已继续");
     renderStatus();
   }
 
@@ -4851,7 +4851,7 @@
     runtime.expectedChapter = null;
     runtime.pushRegion = null;
     localStorage.setItem(SESSION_KEY, JSON.stringify({ mode: "idle", running: false, at: Date.now() }));
-    log("自动任务已停止");
+    log(language() === "ja" ? "自動タスクを停止しました" : "自动任务已停止");
     renderStatus();
   }
 
@@ -4870,7 +4870,7 @@
     });
     if (target.length && !confirm(language() === "ja" ? `チーム${destination + 1}にはメンバーがいます。次のチームで上書きしますか？\n${names.join("、")}` : language() === "en" ? `Team ${destination + 1} is not empty. Overwrite it with:\n${names.join(", ")}?` : `队伍${destination + 1}非空，确定覆盖为：\n${names.join("、")}`)) return;
     await exclusive("复制队伍", () => configurePreset(destination, uids));
-    log(`已将队伍${source + 1}复制到队伍${destination + 1}`);
+    log(language() === "ja" ? `チーム${source + 1}をチーム${destination + 1}にコピーしました` : `已将队伍${source + 1}复制到队伍${destination + 1}`);
   }
 
   function roamingPriorityIds() {
@@ -4921,7 +4921,7 @@
     settings.roamingPriority = ids;
     saveSettings();
     renderRoamingPriority();
-    log(`徘徊神兽优先级：${ids.map((item) => species(item)?.n || item).join(" → ")}`);
+    log(language() === "ja" ? `徘徊ポケモンの優先順位：${ids.map(pokemonDisplayName).join(" → ")}` : `徘徊神兽优先级：${ids.map((item) => species(item)?.n || item).join(" → ")}`);
   }
 
   function resolveManualTarget(token) {
@@ -5074,8 +5074,8 @@
     runtime.failureTeams.clear();
     runtime.deathSeries.clear();
     log(settings.candidatePool.enabled
-      ? (language() === "en" ? `Saved ${settings.candidatePool.uids.length} training candidates.` : `已保存培养候选池：${settings.candidatePool.uids.length}只个体`)
-      : (language() === "en" ? "Candidate pool disabled." : "已关闭培养候选池限制"));
+      ? (language() === "ja" ? `育成候補プールを保存しました：${settings.candidatePool.uids.length}匹` : language() === "en" ? `Saved ${settings.candidatePool.uids.length} training candidates.` : `已保存培养候选池：${settings.candidatePool.uids.length}只个体`)
+      : (language() === "ja" ? "育成候補プールを無効にしました" : language() === "en" ? "Candidate pool disabled." : "已关闭培养候选池限制"));
     renderCandidatePool();
     return true;
   }
@@ -5652,8 +5652,8 @@
       const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       if (!session?.running || !["push", "collect", "roaming", "combined"].includes(session.mode)) return;
       const labels = { push: "推图", collect: "普通图鉴收集", roaming: "神兽收集", combined: "协同收集" };
-      log(`检测到上次未结束的${labels[session.mode]}任务，请手动点击对应入口恢复`);
-      notifyUser("发现未结束任务", "为安全起见没有自动恢复，请在面板中确认启动。 ");
+      log(language() === "ja" ? "前回終了していないタスクがあります。再開するには該当する開始ボタンを押してください。" : `检测到上次未结束的${labels[session.mode]}任务，请手动点击对应入口恢复`);
+      notifyUser(language() === "ja" ? "未終了のタスクがあります" : "发现未结束任务", language() === "ja" ? "安全のため自動では再開していません。パネルで確認して開始してください。" : "为安全起见没有自动恢复，请在面板中确认启动。 ");
     } catch { /* ignore */ }
   }
 
@@ -5687,7 +5687,7 @@
       const manualGo = event.target.closest?.(".mp-go[data-go]");
       if (!manualGo) return;
       runtime.paused = true;
-      log("检测到用户手动切换章节，自动任务已暂停");
+      log(language() === "ja" ? "手動で章が切り替えられたため、自動タスクを一時停止しました" : "检测到用户手动切换章节，自动任务已暂停");
       renderStatus();
     }, true);
     window.__pokeCatchAssistant = {
@@ -5712,7 +5712,7 @@
       },
       previewMissing: () => chooseMissingPlan(readSave()),
     };
-    log(`助手已加载，游戏数据版本 ${DATA.appBuild}`);
+    log(language() === "ja" ? `アシスタントを読み込みました。ゲームデータのバージョン：${DATA.appBuild}` : `助手已加载，游戏数据版本 ${DATA.appBuild}`);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
