@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         PokeCatch Assistant / 全图鉴与推图助手
+// @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
 // @version      0.17.4
-// @description  Bilingual story, Pokédex, roaming, team and berry automation / 中英双语推图、图鉴、神兽、队伍和果子自动化。
+// @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/stdAri/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/stdAri/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @match        https://pokecatch-online.netlify.app/*
@@ -34,21 +34,21 @@
   const ROAMING_PREFERRED_LEVEL = 90;
 
   const BERRIES = {
-    "razz-berry": { family: "capture", zh: "蔓莓果（捕获率 ×1.25）", en: "Razz Berry (catch rate ×1.25)" },
-    "golden-razz-berry": { family: "capture", zh: "金色蔓莓果（捕获率 ×1.5）", en: "Golden Razz Berry (catch rate ×1.5)" },
-    "nanab-berry": { family: "rare", zh: "蕉香果（区域稀有种类 ×2）", en: "Nanab Berry (regional rare species ×2)" },
-    "enigma-berry": { family: "dex", zh: "谜芝果（本地区未捕获种类 ×3）", en: "Enigma Berry (uncaught regional species ×3)" },
-    "pinap-berry": { family: "xp", zh: "凰梨果（战斗经验 +25%）", en: "Pinap Berry (battle XP +25%)" },
-    "lansat-berry": { family: "money", zh: "兰萨果（金币 +25%）", en: "Lansat Berry (money +25%)" },
-    "starf-berry": { family: "shiny", zh: "星桃果（野生异色 ×2）", en: "Starf Berry (wild shiny rate ×2)" },
-    "rowap-berry": { family: "roam", zh: "雾莲果（徘徊宝可梦停留 30 分钟）", en: "Rowap Berry (roamers stay for 30 min)" },
+    "razz-berry": { family: "capture", zh: "蔓莓果（捕获率 ×1.25）", ja: "ズリのみ（捕獲率 ×1.25）", en: "Razz Berry (catch rate ×1.25)" },
+    "golden-razz-berry": { family: "capture", zh: "金色蔓莓果（捕获率 ×1.5）", ja: "きんのズリのみ（捕獲率 ×1.5）", en: "Golden Razz Berry (catch rate ×1.5)" },
+    "nanab-berry": { family: "rare", zh: "蕉香果（区域稀有种类 ×2）", ja: "ナナのみ（地域のレア種 ×2）", en: "Nanab Berry (regional rare species ×2)" },
+    "enigma-berry": { family: "dex", zh: "谜芝果（本地区未捕获种类 ×3）", ja: "ナゾのみ（この地域の未捕獲種 ×3）", en: "Enigma Berry (uncaught regional species ×3)" },
+    "pinap-berry": { family: "xp", zh: "凰梨果（战斗经验 +25%）", ja: "パイルのみ（バトル経験値 +25%）", en: "Pinap Berry (battle XP +25%)" },
+    "lansat-berry": { family: "money", zh: "兰萨果（金币 +25%）", ja: "サンのみ（コイン +25%）", en: "Lansat Berry (money +25%)" },
+    "starf-berry": { family: "shiny", zh: "星桃果（野生异色 ×2）", ja: "スターのみ（野生の色違い率 ×2）", en: "Starf Berry (wild shiny rate ×2)" },
+    "rowap-berry": { family: "roam", zh: "雾莲果（徘徊宝可梦停留 30 分钟）", ja: "レンブのみ（徘徊ポケモンの滞在時間 30 分）", en: "Rowap Berry (roamers stay for 30 min)" },
   };
 
   const PENSION_BERRIES = {
-    "berry-oran": { zh: "橙橙果", en: "Oran Berry", effectZh: "培育屋产蛋进度 +5 分钟", effectEn: "Day Care egg progress +5 min" },
-    "berry-pecha": { zh: "桃桃果", en: "Pecha Berry", effectZh: "培育屋产蛋进度 +15 分钟", effectEn: "Day Care egg progress +15 min" },
-    "berry-sitrus": { zh: "文柚果", en: "Sitrus Berry", effectZh: "培育屋产蛋进度 +30 分钟", effectEn: "Day Care egg progress +30 min" },
-    "belue-berry": { zh: "靛莓果", en: "Belue Berry", effectZh: "百变怪下一颗蛋的异色率 ×2", effectEn: "Ditto's next egg Shiny rate ×2" },
+    "berry-oran": { zh: "橙橙果", ja: "オレンのみ", en: "Oran Berry", effectZh: "培育屋产蛋进度 +5 分钟", effectJa: "育て屋のタマゴ進行 +5 分", effectEn: "Day Care egg progress +5 min" },
+    "berry-pecha": { zh: "桃桃果", ja: "モモンのみ", en: "Pecha Berry", effectZh: "培育屋产蛋进度 +15 分钟", effectJa: "育て屋のタマゴ進行 +15 分", effectEn: "Day Care egg progress +15 min" },
+    "berry-sitrus": { zh: "文柚果", ja: "オボンのみ", en: "Sitrus Berry", effectZh: "培育屋产蛋进度 +30 分钟", effectJa: "育て屋のタマゴ進行 +30 分", effectEn: "Day Care egg progress +30 min" },
+    "belue-berry": { zh: "靛莓果", ja: "ベリブのみ", en: "Belue Berry", effectZh: "百变怪下一颗蛋的异色率 ×2", effectJa: "メタモンの次のタマゴの色違い率 ×2", effectEn: "Ditto's next egg Shiny rate ×2" },
   };
 
   const TEXT = {
@@ -97,6 +97,35 @@
       managedRoamer: "徘徊神兽，由下方优先级管理", caughtSkip: "已捕获，不会加入", noWildPlace: "当前范围没有可用野外地点", legendaryWild: "神兽/幻兽 · 可作为野外目标",
       kanto: "关都", johto: "城都", hoenn: "丰缘", sinnoh: "神奥", unova: "合众",
       waitingRoamers: "等待神兽出现或固定地点解锁", paused: "暂停", working: "操作中", cumulative: "累计", suggestion: "建议", game: "游戏", data: "数据",
+    },
+    ja: {
+      assistant: "PokéCatch アシスタント", auto: "ゲームに合わせる", expand: "アシスタントを開く", collapse: "閉じる", floatWindow: "ウィンドウを分離", dockWindow: "上部に戻す", progress: "進行状況",
+      pushTab: "ストーリー", collectTab: "収集", trainingTab: "育成", teamTab: "チーム", berriesTab: "きのみ", diagnosticsTab: "診断",
+      startPush: "ストーリーを開始", pauseResume: "一時停止／再開", stop: "停止",
+      pushNote: "現在の地域のストーリー最前線から進めます。ストーリーモードでは徘徊伝説を追跡しません。",
+      prioritizeDailyRaid: "毎日のレイドを優先", prioritizeDailyRaidNote: "自動タスクの前に利用可能な色違いレイドを完了します。ゲーム標準の最適化で2匹チームを編成し、仲間2枠には各リストの先頭を選択します。チーム5は変更しません。",
+      dailyRaid: "デイリーレイド", raidTeamMissing: "先にレイド画面でポケモンを2匹設定してください", raidAlliesMissing: "先にレイド画面で仲間を2人選択してください",
+      selectCollection: "収集タスクを選択", dexCollection: "図鑑収集", roamOnly: "伝説収集", combined: "図鑑 + 伝説",
+      collectionNote: "伝説収集は伝説のポケモンのみを対象にします。協同モードでは出現中の徘徊ポケモンを優先し、その後に手動目標と固定地点を処理します。",
+      ordinaryTargets: "通常の野生目標", region: "地域", currentRegion: "現在の地域", allRegions: "解放済みの全地域", customRegions: "地域を指定",
+      autoPushCollection: "図鑑完成のためストーリーを進める", autoPushCollectionNote: "捕獲可能な目標がなく、ストーリーで未解放の目標が残る場合、次の解放地点までだけ進めて直ちに再検索します。",
+      manualPlaceholder: "優先する番号（例: 214,201-H,493-A）", apply: "適用",
+      targetNote: "未捕獲かつ選択範囲内に出現場所がある目標だけを追加します。ストーリー未解放の場所は、図鑑収集の進行で解放できます。入力順に優先されます。",
+      collectionQueue: "現在の捕獲キュー", queueEmpty: "すぐ捕獲できる自動目標はありません", waitingCondition: "条件待ち", moneyFarm: "天候待ちの間にコイン稼ぎ", storyLocked: "ストーリーで未解放",
+      roamers: "徘徊伝説", fixedLegendaryHeading: "固定地点とその他の伝説・幻", roamerNote: "上で選んだ地域を使用します。出現中の徘徊目標を優先し、いない場合は条件を満たす固定地点に挑戦します。",
+      teamCopy: "チーム提案とコピー", lockTeam: "チーム5を固定（自動で上書きしない）", team: "チーム", copy: "コピー", regenerate: "現在の目標のチームを再生成",
+      autoBuddyTitle: "相棒の自動育成", autoBuddy: "相棒ポケモンを自動で選択・交代", autoBuddyScope: "相棒候補の範囲", autoBuddyScopeAll: "チームとPCすべて", autoBuddyScopeTeam: "チームのみ", autoBuddyScopeBox: "PCのみ（チーム外）",
+      autoBuddyNote: "選択範囲から、地域のバッジによるレベル上限に達していない最も高い総合能力のポケモンを選びます。上限またはレベル100で次の1匹に交代します。バトルやイベント中は切り替えません。",
+      buddyNone: "相棒が選択されていません", buddyComplete: "選択範囲のポケモンはすべてレベル上限です",
+      trainingTitle: "育成候補プール", trainingEnable: "候補プールを有効化（自動編成はチェック済み個体を優先）", trainingPower: "最低総合能力値", trainingPowerHelp: "総合能力値 = 現在のフォルムの6種族値合計 × 色違い補正 × 地下強化補正。育成候補の絞り込み用で、勝率を示すものではありません。0 で下限なしです。",
+      trainingEligible: "現在の地域で出場できる個体だけ表示", trainingSearch: "名前または図鑑番号を検索", trainingSelectVisible: "表示中をすべて選択", trainingSelectTeam: "現在のチームを追加", trainingClear: "選択を解除", trainingRefresh: "一覧を更新", trainingSave: "候補プールを保存", trainingReset: "未保存の変更を破棄", trainingNoSave: "ゲームに入り、セーブを作成すると育成候補プールを設定できます。", trainingDisabled: "候補プールは無効です。自動チームは現在出場可能なすべてのメンバーを使用します。",
+      duplicateKeepTitle: "重複ポケモンを残す", enableDuplicateKeeps: "すべて有効", disableDuplicateKeeps: "すべて無効", cancelDuplicateKeeps: "一括操作を中止", duplicateKeepRegions: "処理する地域", duplicateKeepNote: "現在アクセスでき、繰り返し入手可能な非伝説の図鑑番号を確認します。ゲームでは進化系統・色違いと通常個体で設定を共有します。重複はおよそ3レベル分の系統経験値を失います。", duplicateKeepIdle: "未実行", duplicateKeepConfirmOn: "選択地域の全ポケモンを確認し、「重複を残す」を有効にしますか？", duplicateKeepConfirmOff: "選択地域の全ポケモンを確認し、「重複を残す」を無効にしますか？",
+      berryTitle: "バトルきのみ（初期設定はすべてオフ）", reserve: "最低保有数", berryNote: "右側の数字は最低保有数です。通常のズリのみときんのズリのみが両方オンの場合、きんのズリのみを優先します。", stock: "所持数", pensionBerryTitle: "育て屋専用きのみ", pensionBerryButton: "育て屋で使用", pensionBerryNote: "ここでは効果と所持数だけを表示します。条件を満たしたら育て屋で手動使用してください。アシスタントが自動消費することはありません。",
+      notifications: "通知", sound: "ページ音", desktop: "デスクトップ通知", diagnostic: "診断", noError: "エラーなし", copyDiagnostic: "診断をコピー", logs: "ログ", projectLinks: "プロジェクトとフィードバック", author: "作者", githubProject: "GitHub を見る", reportIssue: "問題を報告", issueNote: "問題を報告する際は、まず上の診断情報をコピーして GitHub Issue に含めてください。",
+      debugMode: "バトルデバッグモード", debugModeNote: "初期設定はオフです。1回の章挑戦についてチーム判断、ノード、戦闘状態、ダメージ、結果を記録します。データはブラウザーの IndexedDB にのみ保存され、ゲームのセーブには書き込みません。", debugLimit: "最大保存数", debugRuns: "最近の挑戦", debugExport: "JSON を出力", debugClear: "記録を削除", debugEmpty: "デバッグ記録はありません", debugEnabled: "デバッグ記録を有効化しました", debugDisabled: "デバッグ記録を無効化しました",
+      statusTitle: "現在のタスク", task: "モード", target: "目標", place: "場所", attempts: "試行", buffs: "バフ", fifthTeam: "チーム5", idle: "待機中", notGenerated: "未生成", notAppeared: "未出現", caught: "捕獲済み", appearing: "出現中", minutes: "分", moveUp: "上へ", moveDown: "下へ",
+      targetPrompt: "図鑑番号または名前を入力すると、対象ポケモンを表示します。", unknownPokemon: "該当するポケモンがいません", available: "追加可能", specialLocation: "特別な場所", specialRegionLocked: "地域が未解放", specialOutsideScope: "選択した地域の範囲外", specialConditionLocked: "特別な条件が未達成", managedRoamer: "徘徊伝説（下の優先度リストで管理）", caughtSkip: "捕獲済みのため追加しません", noWildPlace: "現在の範囲に利用可能な野生出現場所はありません", legendaryWild: "伝説／幻・野生目標として利用可能",
+      kanto: "カントー", johto: "ジョウト", hoenn: "ホウエン", sinnoh: "シンオウ", unova: "イッシュ", waitingRoamers: "徘徊伝説の出現または固定地点の解放待ち", paused: "一時停止中", working: "処理中", cumulative: "累計", suggestion: "提案", game: "ゲーム", data: "データ",
     },
     en: {
       assistant: "PokéCatch Assistant", auto: "Follow game", expand: "Open assistant", collapse: "Close", floatWindow: "Float window", dockWindow: "Dock to top", progress: "Progress",
@@ -225,8 +254,10 @@
   let candidatePoolDraft = null;
 
   function language() {
-    if (settings.language === "zh" || settings.language === "en") return settings.language;
-    return String(localStorage.getItem("pokecatch.lang") || document.documentElement.lang || "zh-Hans").startsWith("zh") ? "zh" : "en";
+    if (["zh", "ja", "en"].includes(settings.language)) return settings.language;
+    const gameLanguage = String(localStorage.getItem("pokecatch.lang") || document.documentElement.lang || "zh-Hans").toLowerCase();
+    if (gameLanguage.startsWith("ja")) return "ja";
+    return gameLanguage.startsWith("zh") ? "zh" : "en";
   }
 
   function t(key) {
@@ -242,7 +273,7 @@
   }
 
   function pensionBerryEffect(info) {
-    return language() === "en" ? info?.effectEn : info?.effectZh;
+    return language() === "en" ? info?.effectEn : language() === "ja" ? info?.effectJa : info?.effectZh;
   }
 
   function mergeDeep(base, value) {
@@ -5032,7 +5063,7 @@
     panel.innerHTML = `
       <button type="button" class="pca-native-bar" data-act="collapse" aria-expanded="${!settings.collapsed}" aria-label="${t("expand")}"><span class="pca-native-brand">PokéCatch</span><span class="pca-native-item">${t("task")}<b data-status="mode">${t("idle")}</b></span><span class="pca-native-item pca-native-target">${t("target")}<b data-status="target">—</b></span><span class="pca-native-item pca-native-progress">${t("progress")}<b data-status="attempts">0</b></span><span class="pca-native-open">${t("expand")}</span></button>
       <div class="pca-modal"><button type="button" class="pca-modal-shade" data-act="collapse" aria-label="${t("collapse")}"></button><section class="pca-dialog" role="dialog" aria-modal="${!settings.floating}" aria-label="${t("assistant")}">
-      <div class="pca-head"><b>${t("assistant")}</b><select class="pca-select pca-lang" data-select-setting="language" aria-label="Language"><option value="auto" ${settings.language === "auto" ? "selected" : ""}>${t("auto")}</option><option value="zh" ${settings.language === "zh" ? "selected" : ""}>中文</option><option value="en" ${settings.language === "en" ? "selected" : ""}>English</option></select><span class="pca-ver">v${VERSION}</span><a class="pca-project-icon" href="${PROJECT_URL}" target="_blank" rel="noopener noreferrer" title="${t("author")}: stdAri · GitHub" aria-label="${t("author")}: stdAri · GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.24c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.97 10.97 0 0 1 5.75 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg></a><button class="pca-btn" data-act="float">${settings.floating ? t("dockWindow") : t("floatWindow")}</button><button class="pca-btn" data-act="collapse">${t("collapse")}</button></div>
+      <div class="pca-head"><b>${t("assistant")}</b><select class="pca-select pca-lang" data-select-setting="language" aria-label="Language"><option value="auto" ${settings.language === "auto" ? "selected" : ""}>${t("auto")}</option><option value="ja" ${settings.language === "ja" ? "selected" : ""}>日本語</option><option value="zh" ${settings.language === "zh" ? "selected" : ""}>中文</option><option value="en" ${settings.language === "en" ? "selected" : ""}>English</option></select><span class="pca-ver">v${VERSION}</span><a class="pca-project-icon" href="${PROJECT_URL}" target="_blank" rel="noopener noreferrer" title="${t("author")}: stdAri · GitHub" aria-label="${t("author")}: stdAri · GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.24c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.97 10.97 0 0 1 5.75 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg></a><button class="pca-btn" data-act="float">${settings.floating ? t("dockWindow") : t("floatWindow")}</button><button class="pca-btn" data-act="collapse">${t("collapse")}</button></div>
       ${statusSummaryHtml()}<div class="pca-body">
         <div class="pca-tabs" role="tablist" aria-label="${t("assistant")}">
           ${[["push",t("pushTab")],["collect",t("collectTab")],["training",t("trainingTab")],["team",t("teamTab")],["berries",t("berriesTab")],["diagnostics",t("diagnosticsTab")]].map(([key,label]) => `<button class="pca-tab ${settings.activeTab === key ? "active" : ""}" type="button" role="tab" aria-selected="${settings.activeTab === key}" data-tab="${key}">${label}</button>`).join("")}

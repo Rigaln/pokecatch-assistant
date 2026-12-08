@@ -897,11 +897,12 @@ test("ordinary collection, roaming tracking, and combined collection are indepen
   assert.ok(source.includes('collectTick(current, { trackRoamers: true, collectMissing: true })'));
 });
 
-test("assistant UI supports automatic, Chinese, and English language selection", () => {
+test("assistant UI supports automatic, Japanese, Chinese, and English language selection", () => {
   assert.ok(source.includes('language: "auto"'));
   assert.ok(source.includes('localStorage.getItem("pokecatch.lang")'));
   assert.ok(source.includes('data-select-setting="language"'));
   assert.ok(source.includes('value="zh"'));
+  assert.ok(source.includes('value="ja"'));
   assert.ok(source.includes('value="en"'));
   assert.ok(source.includes('assistant: "PokéCatch 助手"'));
   assert.ok(source.includes('assistant: "PokéCatch Assistant"'));
