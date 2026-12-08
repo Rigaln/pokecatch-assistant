@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.5
+// @version      0.17.6
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -22,7 +22,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.5";
+  const VERSION = "0.17.6";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -120,8 +120,8 @@
       buddyNone: "相棒が選択されていません", buddyComplete: "選択範囲のポケモンはすべてレベル上限です",
       trainingTitle: "育成候補プール", trainingEnable: "候補プールを有効化（自動編成はチェック済み個体を優先）", trainingPower: "最低総合能力値", trainingPowerHelp: "総合能力値 = 現在のフォルムの6種族値合計 × 色違い補正 × 地下強化補正。育成候補の絞り込み用で、勝率を示すものではありません。0 で下限なしです。",
       trainingEligible: "現在の地域で出場できる個体だけ表示", trainingSearch: "名前または図鑑番号を検索", trainingSelectVisible: "表示中をすべて選択", trainingSelectTeam: "現在のチームを追加", trainingClear: "選択を解除", trainingRefresh: "一覧を更新", trainingSave: "候補プールを保存", trainingReset: "未保存の変更を破棄", trainingNoSave: "ゲームに入り、セーブを作成すると育成候補プールを設定できます。", trainingDisabled: "候補プールは無効です。自動チームは現在出場可能なすべてのメンバーを使用します。",
-      duplicateKeepTitle: "重複ポケモンを残す", enableDuplicateKeeps: "すべて有効", disableDuplicateKeeps: "すべて無効", cancelDuplicateKeeps: "一括操作を中止", duplicateKeepRegions: "処理する地域", duplicateKeepNote: "現在アクセスでき、繰り返し入手可能な非伝説の図鑑番号を確認します。ゲームでは進化系統・色違いと通常個体で設定を共有します。重複はおよそ3レベル分の系統経験値を失います。", duplicateKeepIdle: "未実行", duplicateKeepConfirmOn: "選択地域の全ポケモンを確認し、「重複を残す」を有効にしますか？", duplicateKeepConfirmOff: "選択地域の全ポケモンを確認し、「重複を残す」を無効にしますか？",
-      berryTitle: "バトルきのみ（初期設定はすべてオフ）", reserve: "最低保有数", berryNote: "右側の数字は最低保有数です。通常のズリのみときんのズリのみが両方オンの場合、きんのズリのみを優先します。", stock: "所持数", pensionBerryTitle: "育て屋専用きのみ", pensionBerryButton: "育て屋で使用", pensionBerryNote: "ここでは効果と所持数だけを表示します。条件を満たしたら育て屋で手動使用してください。アシスタントが自動消費することはありません。",
+      duplicateKeepTitle: "重複ポケモンを残す", enableDuplicateKeeps: "すべて有効", disableDuplicateKeeps: "すべて無効", cancelDuplicateKeeps: "一括操作を中止", duplicateKeepRegions: "処理する地域", duplicateKeepNote: "現在入手可能で、繰り返し入手できる伝説以外の図鑑番号を確認します。すでに指定した状態のものはスキップします。この設定は進化系統で共有され、色違いと通常の個体にも共通です。系統レベル約3に相当する重複個体を1匹残します。", duplicateKeepIdle: "未実行", duplicateKeepConfirmOn: "選択した地域で入手可能な図鑑番号を確認し、「重複を残す」を有効にしますか？", duplicateKeepConfirmOff: "選択した地域で入手可能な図鑑番号を確認し、「重複を残す」を無効にしますか？",
+      berryTitle: "バトルきのみ（初期設定はすべてオフ）", reserve: "最低保有数", berryNote: "右側の数字は最低保有数です。通常のズリのみときんのズリのみが両方オンの場合、きんのズリのみを優先します。", stock: "所持数", pensionBerryTitle: "育て屋専用きのみ", pensionBerryButton: "育て屋を開く", pensionBerryNote: "ここでは効果と所持数だけを表示します。条件を満たしたら育て屋で手動使用してください。アシスタントが自動消費することはありません。",
       notifications: "通知", sound: "ページ音", desktop: "デスクトップ通知", diagnostic: "診断", noError: "エラーなし", copyDiagnostic: "診断をコピー", logs: "ログ", projectLinks: "プロジェクトとフィードバック", author: "作者", githubProject: "GitHub を見る", reportIssue: "問題を報告", issueNote: "問題を報告する際は、まず上の診断情報をコピーして GitHub Issue に含めてください。",
       debugMode: "バトルデバッグモード", debugModeNote: "初期設定はオフです。1回の章挑戦についてチーム判断、ノード、戦闘状態、ダメージ、結果を記録します。データはブラウザーの IndexedDB にのみ保存され、ゲームのセーブには書き込みません。", debugLimit: "最大保存数", debugRuns: "最近の挑戦", debugExport: "JSON を出力", debugClear: "記録を削除", debugEmpty: "デバッグ記録はありません", debugEnabled: "デバッグ記録を有効化しました", debugDisabled: "デバッグ記録を無効化しました",
       statusTitle: "現在のタスク", task: "モード", target: "目標", place: "場所", attempts: "試行", buffs: "バフ", fifthTeam: "チーム5", idle: "待機中", notGenerated: "未生成", notAppeared: "未出現", caught: "捕獲済み", appearing: "出現中", minutes: "分", moveUp: "上へ", moveDown: "下へ",
@@ -700,6 +700,11 @@
     if (language() !== "ja") return item.name;
     const names = ["グレーバッジ","ブルーバッジ","オレンジバッジ","レインボーバッジ","ピンクバッジ","ゴールドバッジ","クリムゾンバッジ","グリーンバッジ","チャンピオンロード","四天王：カンナ","四天王：シバ","四天王：キクコ","四天王：ワタル","リーグチャンピオン","ウイングバッジ","インセクトバッジ","レギュラーバッジ","ファントムバッジ","ショックバッジ","スチールバッジ","いかりのみずうみ","アイスバッジ","ラジオとう","ライジングバッジ","チャンピオンロード","四天王：イツキ","四天王：キョウ","四天王：シバ","四天王：カリン","リーグチャンピオン","シロガネやま","ストーンバッジ","ナックルバッジ","ダイナモバッジ","ヒートバッジ","えんとつやま","バランスバッジ","フェザーバッジ","おくりびやま","マインドバッジ","危機","レインバッジ","チャンピオンロード","四天王：カゲツ","四天王：フヨウ","四天王：プリム","四天王：ゲンジ","リーグチャンピオン","コールバッジ","フォレストバッジ","レリックバッジ","コボルバッジ","フェンバッジ","マインバッジ","3つの湖","グレイシャバッジ","ギンガ団アジト","やぶれたせかい","ビーコンバッジ","チャンピオンロード","四天王：リョウ","四天王：キクノ","四天王：オーバ","四天王：ゴヨウ","リーグチャンピオン","ハードマウンテン","トライバッジ","ベーシックバッジ","ビートルバッジ","古代の城","ボルトバッジ","クェイクバッジ","ジェットバッジ","アイシクルバッジ","リュウラセンの塔","レジェンドバッジ","チャンピオンロード","四天王：シキミ","四天王：ギーマ","四天王：カトレア","四天王：レンブ","Nの城","ゲーチス","ジャイアントホール"];
     return window.I18N?.ja?.[item.sourceName] || names[index] || item.name;
+  }
+
+  function pokemonDisplayName(id) {
+    if (language() === "ja") return window.I18N_DATA?.ja?.pokemon?.[id]?.[0] || species(id)?.n || String(id);
+    return species(id)?.n || String(id);
   }
 
   function currentRegion(save) {
@@ -5545,9 +5550,9 @@
         ? t("waitingRoamers")
         : runtime.targetPlan?.independent ? runtime.targetPlan.label
         : runtime.targetPlan?.orbFarm ? orbFarmLabel(runtime.targetPlan)
-        : runtime.targetPlan?.prerequisiteFor ? `${language() === "en" ? "Prerequisite" : "图鉴前置"} · ${species(runtime.targetPlan.speciesId)?.n || runtime.targetPlan.speciesId}`
+        : runtime.targetPlan?.prerequisiteFor ? `${language() === "ja" ? "前提条件" : language() === "en" ? "Prerequisite" : "图鉴前置"} · ${pokemonDisplayName(runtime.targetPlan.speciesId)}`
         : runtime.targetPlan?.moneyFarm ? t("moneyFarm")
-        : runtime.targetPlan?.speciesId ? species(runtime.targetPlan.speciesId)?.n : runtime.targetPlan?.chapterName;
+        : runtime.targetPlan?.speciesId ? pokemonDisplayName(runtime.targetPlan.speciesId) : runtime.targetPlan?.chapter != null ? chapterDisplayName(runtime.targetPlan.chapter) : runtime.targetPlan?.chapterName;
     panel.querySelectorAll('[data-status="target"]').forEach((node) => { node.textContent = targetName || "—"; });
     panel.querySelectorAll('[data-status="place"]').forEach((node) => {
       node.textContent = runtime.dailyRaidActiveRegion || raidEvent
@@ -5555,7 +5560,7 @@
         : `${chapterDisplayName(save?.adv?.chapter)}${runtime.targetPlan?.zone ? ` / ${runtime.targetPlan.zone}` : ""}`;
     });
     let attemptText = runtime.targetPlan?.orbFarm
-      ? (language() === "en" ? `Restarts: ${runtime.attempts}` : `重开 ${runtime.attempts} 轮`)
+      ? (language() === "ja" ? `再開 ${runtime.attempts} 回` : language() === "en" ? `Restarts: ${runtime.attempts}` : `重开 ${runtime.attempts} 轮`)
       : String(runtime.attempts);
     if (runtime.targetPlan?.roaming && runtime.attempts > 0) {
       const captureKey = save?.buffs?.capture?.key;
@@ -5564,7 +5569,7 @@
       attemptText += ` · ${t("cumulative")} ${(probability * 100).toFixed(1)}%`;
     }
     if (runtime.specialFight && Number(save?.adv?.zone?.id) === runtime.specialFight.id) {
-      attemptText += language() === "en" ? ` · Losses ${runtime.specialFight.losses}/3` : ` · 连败 ${runtime.specialFight.losses}/3`;
+      attemptText += language() === "ja" ? ` · 連敗 ${runtime.specialFight.losses}/3` : language() === "en" ? ` · Losses ${runtime.specialFight.losses}/3` : ` · 连败 ${runtime.specialFight.losses}/3`;
     }
     panel.querySelectorAll('[data-status="attempts"]').forEach((node) => { node.textContent = attemptText; });
     const activeBuffs = Object.values(save?.buffs || {}).filter((buff) => buff?.until > Date.now()).map((buff) => {
@@ -5578,7 +5583,7 @@
       manual.disabled = Boolean(runtime.manualFixedTeam);
     }
     panel.querySelectorAll('[data-status="team-label"]').forEach((node) => {
-      node.textContent = fixedManualPlan(save) ? (language() === "en" ? "Zone team" : "专属队伍") : t("fifthTeam");
+      node.textContent = fixedManualPlan(save) ? (language() === "ja" ? "専用チーム" : language() === "en" ? "Zone team" : "专属队伍") : t("fifthTeam");
     });
     panel.querySelectorAll('[data-status="team"]').forEach((node) => { node.textContent = runtime.teamStatus === "未生成" ? t("notGenerated") : runtime.teamStatus; });
     const buddyStatus = panel.querySelector("#pca-buddy-status");

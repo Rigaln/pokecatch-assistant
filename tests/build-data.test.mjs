@@ -73,11 +73,11 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.5", () => {
-  assert.equal(packageJson.version, "0.17.5");
-  assert.ok(source.includes("// @version      0.17.5"));
-  assert.ok(source.includes('const VERSION = "0.17.5"'));
-  assert.ok(viteConfig.includes('version: "0.17.5"'));
+test("userscript and development metadata share version 0.17.6", () => {
+  assert.equal(packageJson.version, "0.17.6");
+  assert.ok(source.includes("// @version      0.17.6"));
+  assert.ok(source.includes('const VERSION = "0.17.6"'));
+  assert.ok(viteConfig.includes('version: "0.17.6"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));
