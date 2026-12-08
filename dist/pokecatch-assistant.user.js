@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.13
+// @version      0.17.14
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.13";
+  const VERSION = "0.17.14";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -2189,7 +2189,7 @@
       delete plan.optimization;
     }
     runtime.teamPlan = plan;
-    runtime.teamStatus = `推荐完成：${reason}`;
+    runtime.teamStatus = language() === "ja" ? "おすすめチームを生成しました" : `推荐完成：${reason}`;
     let save = null;
     try { save = readSave(); } catch { /* ignore */ }
     if (save) recordDebugDecision(plan, save, reason);
@@ -2207,7 +2207,7 @@
       return;
     }
     if (plan.simulation && !plan.simulation.clear) {
-      runtime.teamStatus = `未应用：没有通过整章校验的阵容（${plan.simulation.completed}/${plan.simulation.total}）`;
+      runtime.teamStatus = language() === "ja" ? `未適用：章全体の検証に通るチームがありません（${plan.simulation.completed}/${plan.simulation.total}）` : `未应用：没有通过整章校验的阵容（${plan.simulation.completed}/${plan.simulation.total}）`;
       log(runtime.teamStatus, "error");
       renderStatus();
       return;
@@ -4723,7 +4723,7 @@
     const signature = fifthTeamSignature(save);
     if (runtime.lastTeamSignature && signature && signature !== runtime.lastTeamSignature) {
       runtime.userTeamOverride = true;
-      runtime.teamStatus = "用户阵容（本目标不再覆盖）";
+      runtime.teamStatus = language() === "ja" ? "手動編成（現在の目標では上書きしません）" : "用户阵容（本目标不再覆盖）";
       runtime.lastTeamSignature = signature;
       log("检测到用户修改第五队，本目标改用用户阵容");
     }
