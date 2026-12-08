@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.4
+// @version      0.17.5
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
-// @updateURL    https://raw.githubusercontent.com/stdAri/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
-// @downloadURL  https://raw.githubusercontent.com/stdAri/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
+// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
+// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @match        https://pokecatch-online.netlify.app/*
 // @match        https://pokecatch-online.pages.dev/*
 // @match        https://pokecatch-online.app/*
@@ -22,7 +22,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.4";
+  const VERSION = "0.17.5";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -692,6 +692,14 @@
 
   function chapter(index) {
     return DATA.chapters[index] || null;
+  }
+
+  function chapterDisplayName(index) {
+    const item = chapter(index);
+    if (!item) return "—";
+    if (language() !== "ja") return item.name;
+    const names = ["グレーバッジ","ブルーバッジ","オレンジバッジ","レインボーバッジ","ピンクバッジ","ゴールドバッジ","クリムゾンバッジ","グリーンバッジ","チャンピオンロード","四天王：カンナ","四天王：シバ","四天王：キクコ","四天王：ワタル","リーグチャンピオン","ウイングバッジ","インセクトバッジ","レギュラーバッジ","ファントムバッジ","ショックバッジ","スチールバッジ","いかりのみずうみ","アイスバッジ","ラジオとう","ライジングバッジ","チャンピオンロード","四天王：イツキ","四天王：キョウ","四天王：シバ","四天王：カリン","リーグチャンピオン","シロガネやま","ストーンバッジ","ナックルバッジ","ダイナモバッジ","ヒートバッジ","えんとつやま","バランスバッジ","フェザーバッジ","おくりびやま","マインドバッジ","危機","レインバッジ","チャンピオンロード","四天王：カゲツ","四天王：フヨウ","四天王：プリム","四天王：ゲンジ","リーグチャンピオン","コールバッジ","フォレストバッジ","レリックバッジ","コボルバッジ","フェンバッジ","マインバッジ","3つの湖","グレイシャバッジ","ギンガ団アジト","やぶれたせかい","ビーコンバッジ","チャンピオンロード","四天王：リョウ","四天王：キクノ","四天王：オーバ","四天王：ゴヨウ","リーグチャンピオン","ハードマウンテン","トライバッジ","ベーシックバッジ","ビートルバッジ","古代の城","ボルトバッジ","クェイクバッジ","ジェットバッジ","アイシクルバッジ","リュウラセンの塔","レジェンドバッジ","チャンピオンロード","四天王：シキミ","四天王：ギーマ","四天王：カトレア","四天王：レンブ","Nの城","ゲーチス","ジャイアントホール"];
+    return window.I18N?.ja?.[item.sourceName] || names[index] || item.name;
   }
 
   function currentRegion(save) {
@@ -5544,7 +5552,7 @@
     panel.querySelectorAll('[data-status="place"]').forEach((node) => {
       node.textContent = runtime.dailyRaidActiveRegion || raidEvent
         ? `${t("dailyRaid")} · ${t(runtime.dailyRaidActiveRegion || raidEvent?.reg)}`
-        : `${chapter(save?.adv?.chapter)?.name || "—"}${runtime.targetPlan?.zone ? ` / ${runtime.targetPlan.zone}` : ""}`;
+        : `${chapterDisplayName(save?.adv?.chapter)}${runtime.targetPlan?.zone ? ` / ${runtime.targetPlan.zone}` : ""}`;
     });
     let attemptText = runtime.targetPlan?.orbFarm
       ? (language() === "en" ? `Restarts: ${runtime.attempts}` : `重开 ${runtime.attempts} 轮`)
