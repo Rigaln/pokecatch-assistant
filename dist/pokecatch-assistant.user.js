@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.8
+// @version      0.17.9
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -24,7 +24,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.8";
+  const VERSION = "0.17.9";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -714,6 +714,19 @@
       return species(id)?.n || String(id);
     }
     return species(id)?.n || String(id);
+  }
+
+  // The game's search uses the game's language, which may differ from the assistant language.
+  function gamePokemonSearchName(id) {
+    const gameLanguage = String(localStorage.getItem("pokecatch.lang") || document.documentElement.lang || "zh-Hans");
+    const nativeName = window.I18N_DATA?.[gameLanguage]?.pokemon?.[id]?.[0];
+    if (nativeName) return nativeName;
+    if (gameLanguage.toLowerCase().startsWith("ja")) {
+      const number = String(species(id)?.d || "");
+      const base = number.match(/^(\d+)-/);
+      return JAPANESE_POKEMON_NAMES[id] || (base && JAPANESE_POKEMON_NAMES[base[1]]) || species(id)?.n || "";
+    }
+    return species(id)?.n || "";
   }
 
   function currentRegion(save) {
@@ -2264,7 +2277,7 @@
       const mon = readSave().mons.find((item) => item.uid === uid);
       if (!mon) continue;
       if (search) {
-        search.value = species(mon.id)?.n || "";
+        search.value = gamePokemonSearchName(mon.id);
         await jitter(140, 360);
         search.dispatchEvent(new Event("input", { bubbles: true }));
         await jitter(180, 420);
@@ -2370,7 +2383,7 @@
     const search = document.querySelector("#pc-search");
     let card = document.querySelector(`#team-slots [data-team-uid="${CSS.escape(String(mon.uid))}"]`);
     if (!card && search) {
-      search.value = species(mon.id)?.n || "";
+      search.value = gamePokemonSearchName(mon.id);
       search.dispatchEvent(new Event("input", { bubbles: true }));
       await jitter(180, 420);
       card = await waitFor(
@@ -2433,7 +2446,7 @@
     const search = document.querySelector("#pc-search");
     let card = document.querySelector(`#team-slots [data-team-uid="${CSS.escape(mon.uid)}"]`);
     if (!card && search) {
-      search.value = species(mon.id)?.n || "";
+      search.value = gamePokemonSearchName(mon.id);
       search.dispatchEvent(new Event("input", { bubbles: true }));
       await jitter(180, 420);
       card = document.querySelector(`#pc-grid .pc-cell[data-uid="${CSS.escape(mon.uid)}"]`);

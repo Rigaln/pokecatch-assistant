@@ -49,6 +49,22 @@ function sourceFunctions(names, context = {}) {
   return sandbox.result;
 }
 
+test("PC search uses the game language independently of assistant language", () => {
+  const context = {
+    DATA: data,
+    JAPANESE_POKEMON_NAMES: { 4: "ヒトカゲ" },
+    window: { I18N_DATA: { en: { pokemon: { 4: ["Charmander"] } } } },
+    localStorage: { getItem: () => "ja" },
+    document: { documentElement: { lang: "en" } },
+  };
+  const { gamePokemonSearchName } = sourceFunctions(["species", "gamePokemonSearchName"], context);
+  assert.equal(gamePokemonSearchName(4), "ヒトカゲ");
+  context.localStorage.getItem = () => "en";
+  assert.equal(gamePokemonSearchName(4), "Charmander");
+  context.localStorage.getItem = () => "zh-Hans";
+  assert.equal(gamePokemonSearchName(4), "小火龙");
+});
+
 test("generated data matches the inspected game build", () => {
   assert.equal(data.appBuild, "afa835c8d5");
   assert.equal(data.langBuild, "db096ca203");
@@ -73,11 +89,11 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.8", () => {
-  assert.equal(packageJson.version, "0.17.8");
-  assert.ok(source.includes("// @version      0.17.8"));
-  assert.ok(source.includes('const VERSION = "0.17.8"'));
-  assert.ok(viteConfig.includes('version: "0.17.8"'));
+test("userscript and development metadata share version 0.17.9", () => {
+  assert.equal(packageJson.version, "0.17.9");
+  assert.ok(source.includes("// @version      0.17.9"));
+  assert.ok(source.includes('const VERSION = "0.17.9"'));
+  assert.ok(viteConfig.includes('version: "0.17.9"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));
