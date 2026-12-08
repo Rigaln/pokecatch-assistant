@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.11
+// @version      0.17.12
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.11";
+  const VERSION = "0.17.12";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -4850,17 +4850,17 @@
   async function copyTeam() {
     const source = Number(document.querySelector("#pca-copy-from")?.value);
     const destination = Number(document.querySelector("#pca-copy-to")?.value);
-    if (source === destination) return alert("来源和目标不能相同");
+    if (source === destination) return alert(language() === "ja" ? "コピー元とコピー先に同じチームは指定できません。" : language() === "en" ? "Source and destination must be different." : "来源和目标不能相同");
     await openScreen("team");
     const save = readSave();
     const uids = save.teamSets?.list?.[source] || [];
-    if (!uids.length) return alert(`队伍${source + 1}为空`);
+    if (!uids.length) return alert(language() === "ja" ? `チーム${source + 1}は空です。` : language() === "en" ? `Team ${source + 1} is empty.` : `队伍${source + 1}为空`);
     const target = save.teamSets?.list?.[destination] || [];
     const names = uids.map((uid) => {
       const mon = save.mons.find((item) => item.uid === uid);
-      return species(mon?.id)?.n || "?";
+      return mon ? pokemonDisplayName(mon.id) : "?";
     });
-    if (target.length && !confirm(`队伍${destination + 1}非空，确定覆盖为：\n${names.join("、")}`)) return;
+    if (target.length && !confirm(language() === "ja" ? `チーム${destination + 1}にはメンバーがいます。次のチームで上書きしますか？\n${names.join("、")}` : language() === "en" ? `Team ${destination + 1} is not empty. Overwrite it with:\n${names.join(", ")}?` : `队伍${destination + 1}非空，确定覆盖为：\n${names.join("、")}`)) return;
     await exclusive("复制队伍", () => configurePreset(destination, uids));
     log(`已将队伍${source + 1}复制到队伍${destination + 1}`);
   }
@@ -5496,7 +5496,7 @@
 
   async function regenerateTeam() {
     if (fixedManualPlan(readSave())) return requestManualFixedTeam();
-    if (!runtime.targetPlan) return alert("当前没有目标");
+    if (!runtime.targetPlan) return alert(language() === "ja" ? "現在、対象が設定されていません。" : language() === "en" ? "There is no current target." : "当前没有目标");
     runtime.userTeamOverride = false;
     const save = readSave();
     const storyTarget = runtime.target?.startsWith("push:") || runtime.target?.startsWith("unlock:");
