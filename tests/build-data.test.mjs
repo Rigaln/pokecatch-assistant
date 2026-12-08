@@ -49,6 +49,19 @@ function sourceFunctions(names, context = {}) {
   return sandbox.result;
 }
 
+test("Japanese raid timeout diagnostics explain the pause", () => {
+  const runtime = {};
+  const { diagnostic } = sourceFunctions(["diagnostic"], {
+    runtime, DATA: { appBuild: "test" }, language: () => "ja", readSave: () => ({ adv: {} }),
+    gameBuild: () => "test", log: () => {}, notifyUser: () => {}, renderStatus: () => {},
+  });
+  diagnostic("检查每日团体战", new Error("等待raid页面超时"));
+  assert.equal(runtime.paused, true);
+  assert.equal(runtime.error.phase, "デイリーレイドの確認");
+  assert.match(runtime.error.observed, /レイド画面への切り替え/);
+  assert.match(runtime.error.suggestion, /開き直し/);
+});
+
 test("PC search uses the game language independently of assistant language", () => {
   const context = {
     DATA: data,
@@ -89,11 +102,11 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.9", () => {
-  assert.equal(packageJson.version, "0.17.9");
-  assert.ok(source.includes("// @version      0.17.9"));
-  assert.ok(source.includes('const VERSION = "0.17.9"'));
-  assert.ok(viteConfig.includes('version: "0.17.9"'));
+test("userscript and development metadata share version 0.17.10", () => {
+  assert.equal(packageJson.version, "0.17.10");
+  assert.ok(source.includes("// @version      0.17.10"));
+  assert.ok(source.includes('const VERSION = "0.17.10"'));
+  assert.ok(viteConfig.includes('version: "0.17.10"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));

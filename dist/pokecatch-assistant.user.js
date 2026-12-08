@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.9
+// @version      0.17.10
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -24,7 +24,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.9";
+  const VERSION = "0.17.10";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -400,22 +400,26 @@
   function diagnostic(phase, error, extra = {}) {
     let save = null;
     try { save = readSave(); } catch { /* ignore */ }
+    const observed = extra.observed || String(error?.message || error);
+    const raidScreenTimeout = phase === "检查每日团体战" && observed === "等待raid页面超时";
+    const displayPhase = language() === "ja" && raidScreenTimeout ? "デイリーレイドの確認" : phase;
+    const displayObserved = language() === "ja" && raidScreenTimeout ? "レイド画面への切り替えを確認できませんでした（タイムアウト）。" : observed;
     runtime.error = {
       at: new Date().toISOString(),
-      phase,
+      phase: displayPhase,
       target: runtime.target,
       currentChapter: save?.adv?.chapter,
       targetChapter: runtime.targetPlan?.chapter ?? runtime.expectedChapter,
       expected: extra.expected || "正常界面操作成功",
-      observed: extra.observed || String(error?.message || error),
+      observed: displayObserved,
       retryCount: extra.retryCount || 0,
       gameVersion: gameBuild(),
       safeStopped: true,
-      suggestion: extra.suggestion || "暂停后重新打开相应页面；若游戏刚更新，请更新助手数据。",
+      suggestion: extra.suggestion || (language() === "ja" ? "ゲームの該当画面を開き直し、再度お試しください。ゲームの更新後はアシスタントとの互換性も確認してください。" : "暂停后重新打开相应页面；若游戏刚更新，请更新助手数据。"),
     };
     runtime.paused = true;
-    log(`${phase}：${runtime.error.observed}`, "error");
-    notifyUser("PokeCatch 助手已安全暂停", `${phase}：${runtime.error.observed}`);
+    log(`${displayPhase}：${runtime.error.observed}`, "error");
+    notifyUser(language() === "ja" ? "PokeCatch アシスタントを安全のため一時停止しました" : "PokeCatch 助手已安全暂停", `${displayPhase}：${runtime.error.observed}`);
     renderStatus();
   }
 
