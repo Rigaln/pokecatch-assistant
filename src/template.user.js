@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.19
+// @version      0.17.20
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.19";
+  const VERSION = "0.17.20";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -403,8 +403,9 @@
     try { save = readSave(); } catch { /* ignore */ }
     const observed = extra.observed || String(error?.message || error);
     const raidScreenTimeout = phase === "检查每日团体战" && observed === "等待raid页面超时";
-    const displayPhase = language() === "ja" && raidScreenTimeout ? "デイリーレイドの確認" : phase;
-    const displayObserved = language() === "ja" && raidScreenTimeout ? "レイド画面への切り替えを確認できませんでした（タイムアウト）。" : observed;
+    const adventureTimeout = phase === "规划缺失图鉴" && observed === "等待adventure页面超时";
+    const displayPhase = language() === "ja" && raidScreenTimeout ? "デイリーレイドの確認" : language() === "ja" && adventureTimeout ? "未捕獲の図鑑を計画" : phase;
+    const displayObserved = language() === "ja" && raidScreenTimeout ? "レイド画面への切り替えを確認できませんでした（タイムアウト）。" : language() === "ja" && adventureTimeout ? "冒険画面への切り替えを確認できませんでした（タイムアウト）。" : observed;
     runtime.error = {
       at: new Date().toISOString(),
       phase: displayPhase,
@@ -1742,12 +1743,11 @@
   }
 
   async function openScreen(name) {
+    if (document.getElementById(`screen-${name}`)?.classList.contains("active")) return;
     const button = document.querySelector(`#tabs [data-screen="${name}"]`);
     if (!button) throw new Error(`找不到${name}页面按钮`);
-    if (!button.classList.contains("active")) {
-      await pacedClick(button, `${name}页面按钮`);
-      await waitFor(() => button.classList.contains("active"), { label: `${name}页面` });
-    }
+    await pacedClick(button, `${name}页面按钮`);
+    await waitFor(() => document.getElementById(`screen-${name}`)?.classList.contains("active"), { label: `${name}页面` });
   }
 
   function raidDateKey(timestamp = Date.now()) {
@@ -4965,7 +4965,7 @@
       const id = resolveManualTarget(token);
       const meta = species(id);
       if (!meta) return `<span class="pca-target invalid">${escapeHtml(token)}: ${t("unknownPokemon")}</span>`;
-      const labels = [`#${speciesDisplayNumber(id)} ${meta.n}`];
+      const labels = [`#${speciesDisplayNumber(id)} ${pokemonDisplayName(id)}`];
       let state = t("available");
       let className = "valid";
       if (ROAMING_LEGENDARIES.includes(id)) {

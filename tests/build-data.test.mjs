@@ -49,6 +49,22 @@ function sourceFunctions(names, context = {}) {
   return sandbox.result;
 }
 
+test("screen navigation verifies the active screen rather than the navigation button", async () => {
+  let active = false;
+  let clicks = 0;
+  const button = { classList: { contains: () => false } };
+  const screen = { classList: { contains: () => active } };
+  const document = { getElementById: () => screen, querySelector: () => button };
+  const context = {
+    document, pacedClick: async () => { clicks += 1; active = true; },
+    waitFor: async (getter) => { assert.ok(getter()); },
+  };
+  const openScreen = vm.runInNewContext(`(async ${sourceFunctionText("openScreen")})`, context);
+  await openScreen("adventure");
+  await openScreen("adventure");
+  assert.equal(clicks, 1);
+});
+
 test("progress explanation follows the active task", () => {
   const runtime = { mode: "push", targetPlan: null };
   const { progressExplanation } = sourceFunctions(["progressExplanation"], { runtime, language: () => "ja" });
@@ -113,11 +129,11 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.19", () => {
-  assert.equal(packageJson.version, "0.17.19");
-  assert.ok(source.includes("// @version      0.17.19"));
-  assert.ok(source.includes('const VERSION = "0.17.19"'));
-  assert.ok(viteConfig.includes('version: "0.17.19"'));
+test("userscript and development metadata share version 0.17.20", () => {
+  assert.equal(packageJson.version, "0.17.20");
+  assert.ok(source.includes("// @version      0.17.20"));
+  assert.ok(source.includes('const VERSION = "0.17.20"'));
+  assert.ok(viteConfig.includes('version: "0.17.20"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));
