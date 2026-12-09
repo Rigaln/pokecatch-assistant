@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.26
+// @version      0.17.27
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.26";
+  const VERSION = "0.17.27";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -71,7 +71,7 @@
       autoPushCollectionNote: "当前没有可抓目标、但仍有目标被剧情锁定时，推进到下一次解锁后立即重新扫描；不会连续快速推图。",
       manualPlaceholder: "手动优先编号，如 214,201-H,493-A", apply: "应用",
       targetNote: "只会加入尚未捕获、且在所选范围内存在获取地点的目标；剧情未解锁时可由全收集推图逐步解锁，按填写顺序优先。",
-      collectionQueue: "当前待抓队列", queueEmpty: "当前没有可立即捕获的自动目标", waitingCondition: "等待条件", moneyFarm: "刷钱等待天气", prioritizeConditions: "优先限定天气／时间", deferTarget: "稍后捕获", restoreTarget: "恢复优先级", deferredTargets: "稍后捕获的目标", deferredStatus: "稍后捕获", deferredUnavailable: "当前不在可捕获队列中", deferNote: "排到其他可捕获目标之后；没有其他目标时仍会处理。",
+      collectionQueue: "当前待抓队列", queueEmpty: "当前没有可立即捕获的自动目标", waitingCondition: "等待条件", moneyFarm: "刷钱等待天气", prioritizeConditions: "优先雷雨／雨／夜限定", deferTarget: "稍后捕获", restoreTarget: "恢复优先级", deferredTargets: "稍后捕获的目标", deferredStatus: "稍后捕获", deferredUnavailable: "当前不在可捕获队列中", deferNote: "排到其他可捕获目标之后；没有其他目标时仍会处理。",
       storyLocked: "剧情尚未解锁",
       roamers: "徘徊神兽", fixedLegendaryHeading: "固定地点与其他传说／幻兽", roamerNote: "收集遵循上方地区范围。实时徘徊目标优先，未出现时挑战满足条件的固定地点。",
       teamCopy: "阵容与队伍复制", lockTeam: "锁定第五队，不自动覆盖", team: "队伍", copy: "复制", regenerate: "重新生成当前目标阵容",
@@ -115,7 +115,7 @@
       autoPushCollection: "図鑑完成のためストーリーを進める", autoPushCollectionNote: "捕獲可能な目標がなく、ストーリーで未解放の目標が残る場合、次の解放地点までだけ進めて直ちに再検索します。",
       manualPlaceholder: "優先する番号（例: 214,201-H,493-A）", apply: "適用",
       targetNote: "未捕獲かつ選択範囲内に出現場所がある目標だけを追加します。ストーリー未解放の場所は、図鑑収集の進行で解放できます。入力順に優先されます。",
-      collectionQueue: "現在の捕獲キュー", queueEmpty: "すぐ捕獲できる自動目標はありません", waitingCondition: "条件待ち", moneyFarm: "天候待ちの間にコイン稼ぎ", storyLocked: "ストーリーで未解放", prioritizeConditions: "天気・時間限定を優先", deferTarget: "後回し", restoreTarget: "元に戻す", deferredTargets: "後回し中の目標", deferredStatus: "後回し中", deferredUnavailable: "現在は捕獲可能なキューにありません", deferNote: "ほかに捕獲可能な目標がある間は後回しにします。ほかに候補がなければ捕獲します。",
+      collectionQueue: "現在の捕獲キュー", queueEmpty: "すぐ捕獲できる自動目標はありません", waitingCondition: "条件待ち", moneyFarm: "天候待ちの間にコイン稼ぎ", storyLocked: "ストーリーで未解放", prioritizeConditions: "雷雨・雨・夜限定を優先", deferTarget: "後回し", restoreTarget: "元に戻す", deferredTargets: "後回し中の目標", deferredStatus: "後回し中", deferredUnavailable: "現在は捕獲可能なキューにありません", deferNote: "ほかに捕獲可能な目標がある間は後回しにします。ほかに候補がなければ捕獲します。",
       roamers: "徘徊伝説", fixedLegendaryHeading: "固定地点とその他の伝説・幻", roamerNote: "上で選んだ地域を使用します。出現中の徘徊目標を優先し、いない場合は条件を満たす固定地点に挑戦します。",
       teamCopy: "チーム提案とコピー", lockTeam: "チーム5を固定（自動で上書きしない）", team: "チーム", copy: "コピー", regenerate: "現在の目標のチームを再生成",
       autoBuddyTitle: "相棒の自動育成", autoBuddy: "相棒ポケモンを自動で選択・交代", autoBuddyScope: "相棒候補の範囲", autoBuddyScopeAll: "チームとPCすべて", autoBuddyScopeTeam: "チームのみ", autoBuddyScopeBox: "PCのみ（チーム外）",
@@ -146,7 +146,7 @@
       autoPushCollectionNote: "When no target is catchable but story-locked targets remain, advance only to the next unlock and rescan immediately.",
       manualPlaceholder: "Priority numbers, e.g. 214,201-H,493-A", apply: "Apply",
       targetNote: "Only uncaught targets with a location in scope are added. Story-locked locations can be unlocked by collection story advancement.",
-      collectionQueue: "Current catch queue", queueEmpty: "No automatic target is immediately available", waitingCondition: "Waiting for conditions", moneyFarm: "Farming money while waiting for weather", prioritizeConditions: "Prioritize time/weather exclusives", deferTarget: "Defer", restoreTarget: "Restore", deferredTargets: "Deferred targets", deferredStatus: "Deferred", deferredUnavailable: "Not currently in the catchable queue", deferNote: "Deferred targets follow other catchable targets; they are still attempted when no other target is available.",
+      collectionQueue: "Current catch queue", queueEmpty: "No automatic target is immediately available", waitingCondition: "Waiting for conditions", moneyFarm: "Farming money while waiting for weather", prioritizeConditions: "Prioritize storm/rain/night exclusives", deferTarget: "Defer", restoreTarget: "Restore", deferredTargets: "Deferred targets", deferredStatus: "Deferred", deferredUnavailable: "Not currently in the catchable queue", deferNote: "Deferred targets follow other catchable targets; they are still attempted when no other target is available.",
       storyLocked: "Story not yet unlocked",
       roamers: "Roaming legendaries", fixedLegendaryHeading: "Fixed locations and other Legendary or Mythical Pokémon", roamerNote: "Uses the selected regions. Active roamers take priority, then available fixed encounters.",
       teamCopy: "Team recommendation and copy", lockTeam: "Lock Team 5; never overwrite it", team: "Team", copy: "Copy", regenerate: "Regenerate team for current target",
@@ -4173,8 +4173,7 @@
   }
 
   function conditionRank(mask) {
-    if ((mask & 3) === 3) return null;
-    if (mask & 1) return 3;
+    if (mask & 1) return null;
     if (mask & 2) return 2;
     if (mask & 4) return 1;
     if (mask & 8) return 0;

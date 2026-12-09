@@ -216,11 +216,11 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.26", () => {
-  assert.equal(packageJson.version, "0.17.26");
-  assert.ok(source.includes("// @version      0.17.26"));
-  assert.ok(source.includes('const VERSION = "0.17.26"'));
-  assert.ok(viteConfig.includes('version: "0.17.26"'));
+test("userscript and development metadata share version 0.17.27", () => {
+  assert.equal(packageJson.version, "0.17.27");
+  assert.ok(source.includes("// @version      0.17.27"));
+  assert.ok(source.includes('const VERSION = "0.17.27"'));
+  assert.ok(viteConfig.includes('version: "0.17.27"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));
@@ -1464,7 +1464,7 @@ test("manual targets, condition priorities and deferred targets sort correctly",
   const { planPriority, comparePriority, conditionRank } = sourceFunctions(["planPriority", "comparePriority", "conditionRank"], {
     settings, collectionRegionRank: () => 0, collectionPlanEfficiency: () => 1,
   });
-  const plans = [{speciesId: 11, conditionRank: 0}, {speciesId: 14, conditionRank: 3},
+  const plans = [{speciesId: 11, conditionRank: 0}, {speciesId: 14},
     {speciesId: 15, conditionRank: 2}, {speciesId: 16, conditionRank: 1},
     {speciesId: 17, conditionRank: 0}, {speciesId: 18}, {speciesId: 10}];
   plans.sort((a,b) => comparePriority(planPriority({}, a), planPriority({}, b)));
@@ -1472,7 +1472,7 @@ test("manual targets, condition priorities and deferred targets sort correctly",
   assert.equal(conditionRank(8), 0);
   assert.equal(conditionRank(4 | 8), 1);
   assert.equal(conditionRank(2 | 8), 2);
-  assert.equal(conditionRank(1 | 8), 3);
+  assert.equal(conditionRank(1 | 8), null);
   assert.equal(conditionRank(3 | 8), null);
   settings.prioritizeConditions = false;
   assert.equal(comparePriority(planPriority({}, plans[1]), planPriority({}, plans[5])), 0);
