@@ -216,11 +216,11 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.25", () => {
-  assert.equal(packageJson.version, "0.17.25");
-  assert.ok(source.includes("// @version      0.17.25"));
-  assert.ok(source.includes('const VERSION = "0.17.25"'));
-  assert.ok(viteConfig.includes('version: "0.17.25"'));
+test("userscript and development metadata share version 0.17.26", () => {
+  assert.equal(packageJson.version, "0.17.26");
+  assert.ok(source.includes("// @version      0.17.26"));
+  assert.ok(source.includes('const VERSION = "0.17.26"'));
+  assert.ok(viteConfig.includes('version: "0.17.26"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));
@@ -770,7 +770,7 @@ test("weather is calculated per chapter and applied to encounter tables", () => 
 });
 
 test("weather-limited forms stay eligible and outrank ordinary automatic targets", () => {
-  const settings = { regionScope: "all", customRegions: [], manualTargets: [] };
+  const settings = { regionScope: "all", customRegions: [], manualTargets: [], prioritizeConditions: true };
   const { chapter, currentRegion, habitatForRoute, availableChapters, potentialWildTarget,
     weatherFlexibility, planPriority, comparePriority } = sourceFunctions([
     "chapter", "currentRegion", "habitatForRoute", "unlockedRegions", "collectionScopeRegions",
@@ -780,8 +780,8 @@ test("weather-limited forms stay eligible and outrank ordinary automatic targets
   ], { DATA: data, REGION_ORDER: ["kanto", "johto", "hoenn", "sinnoh", "unova"], settings });
   const save = { adv: { chapter: 15, unlocked: 20 } };
   assert.equal(potentialWildTarget(save, 20127), true);
-  const stormOnly = { speciesId: 20124, chapter: 15, zone: "阿露福遗迹", sourceZone: "Ruines d'Alpha", weatherLimited: true, weight: 2, score: 2 };
-  const rainOrStorm = { speciesId: 20120, chapter: 15, zone: "阿露福遗迹", sourceZone: "Ruines d'Alpha", weatherLimited: true, weight: 3, score: 3 };
+  const stormOnly = { speciesId: 20124, chapter: 15, zone: "阿露福遗迹", sourceZone: "Ruines d'Alpha", weatherLimited: true, conditionRank: 0, weight: 2, score: 2 };
+  const rainOrStorm = { speciesId: 20120, chapter: 15, zone: "阿露福遗迹", sourceZone: "Ruines d'Alpha", weatherLimited: true, conditionRank: 1, weight: 3, score: 3 };
   assert.equal(weatherFlexibility(save, stormOnly), 1);
   assert.equal(weatherFlexibility(save, rainOrStorm), 2);
   assert.ok(comparePriority(planPriority(save, stormOnly), planPriority(save, rainOrStorm)) < 0);
@@ -1456,4 +1456,39 @@ test("local development uses vite-plugin-monkey", () => {
   assert.ok(viteConfig.includes('name: "Dev: PokeCatch Assistant / 全图鉴与推图助手"'));
   assert.ok(viteConfig.includes("prefix: false"));
   assert.ok(viteConfig.includes('entry: "src/template.user.js"'));
+});
+
+
+test("manual targets, condition priorities and deferred targets sort correctly", () => {
+  const settings = { manualTargets: [10], deferredTargets: [10, 11], prioritizeConditions: true };
+  const { planPriority, comparePriority, conditionRank } = sourceFunctions(["planPriority", "comparePriority", "conditionRank"], {
+    settings, collectionRegionRank: () => 0, collectionPlanEfficiency: () => 1,
+  });
+  const plans = [{speciesId: 11, conditionRank: 0}, {speciesId: 14, conditionRank: 3},
+    {speciesId: 15, conditionRank: 2}, {speciesId: 16, conditionRank: 1},
+    {speciesId: 17, conditionRank: 0}, {speciesId: 18}, {speciesId: 10}];
+  plans.sort((a,b) => comparePriority(planPriority({}, a), planPriority({}, b)));
+  assert.deepEqual(plans.map(p => p.speciesId), [10, 17, 16, 15, 14, 18, 11]);
+  assert.equal(conditionRank(8), 0);
+  assert.equal(conditionRank(4 | 8), 1);
+  assert.equal(conditionRank(2 | 8), 2);
+  assert.equal(conditionRank(1 | 8), 3);
+  assert.equal(conditionRank(3 | 8), null);
+  settings.prioritizeConditions = false;
+  assert.equal(comparePriority(planPriority({}, plans[1]), planPriority({}, plans[5])), 0);
+});
+
+test("condition availability combines unlocked alternatives", () => {
+  const save = { adv: { unlocked: 2 } };
+  const { conditionAvailabilityIndex, conditionRank } = sourceFunctions(["conditionAvailabilityIndex", "conditionRank"], {
+    availableChapters: () => [{ index: 1, routes: [{ name: "first" }, { name: "second" }] }],
+    routeWeights: (route, phase, weather) => {
+      if (route.name === "first") return weather === "storm" ? { 1: 1 } : !weather && phase === "day" ? { 2: 1 } : {};
+      return !weather && phase === "night" ? { 2: 1, 3: 1 } : {};
+    },
+  });
+  const masks = conditionAvailabilityIndex(save);
+  assert.equal(conditionRank(masks.get(1)), 0);
+  assert.equal(conditionRank(masks.get(2)), null);
+  assert.equal(conditionRank(masks.get(3)), 2);
 });

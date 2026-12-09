@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.25
+// @version      0.17.26
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.25";
+  const VERSION = "0.17.26";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -71,7 +71,7 @@
       autoPushCollectionNote: "当前没有可抓目标、但仍有目标被剧情锁定时，推进到下一次解锁后立即重新扫描；不会连续快速推图。",
       manualPlaceholder: "手动优先编号，如 214,201-H,493-A", apply: "应用",
       targetNote: "只会加入尚未捕获、且在所选范围内存在获取地点的目标；剧情未解锁时可由全收集推图逐步解锁，按填写顺序优先。",
-      collectionQueue: "当前待抓队列", queueEmpty: "当前没有可立即捕获的自动目标", waitingCondition: "等待条件", moneyFarm: "刷钱等待天气", deferTarget: "稍后捕获", restoreTarget: "恢复优先级", deferredTargets: "稍后捕获的目标", deferredStatus: "稍后捕获", deferredUnavailable: "当前不在可捕获队列中", deferNote: "排到其他可捕获目标之后；没有其他目标时仍会处理。",
+      collectionQueue: "当前待抓队列", queueEmpty: "当前没有可立即捕获的自动目标", waitingCondition: "等待条件", moneyFarm: "刷钱等待天气", prioritizeConditions: "优先限定天气／时间", deferTarget: "稍后捕获", restoreTarget: "恢复优先级", deferredTargets: "稍后捕获的目标", deferredStatus: "稍后捕获", deferredUnavailable: "当前不在可捕获队列中", deferNote: "排到其他可捕获目标之后；没有其他目标时仍会处理。",
       storyLocked: "剧情尚未解锁",
       roamers: "徘徊神兽", fixedLegendaryHeading: "固定地点与其他传说／幻兽", roamerNote: "收集遵循上方地区范围。实时徘徊目标优先，未出现时挑战满足条件的固定地点。",
       teamCopy: "阵容与队伍复制", lockTeam: "锁定第五队，不自动覆盖", team: "队伍", copy: "复制", regenerate: "重新生成当前目标阵容",
@@ -115,7 +115,7 @@
       autoPushCollection: "図鑑完成のためストーリーを進める", autoPushCollectionNote: "捕獲可能な目標がなく、ストーリーで未解放の目標が残る場合、次の解放地点までだけ進めて直ちに再検索します。",
       manualPlaceholder: "優先する番号（例: 214,201-H,493-A）", apply: "適用",
       targetNote: "未捕獲かつ選択範囲内に出現場所がある目標だけを追加します。ストーリー未解放の場所は、図鑑収集の進行で解放できます。入力順に優先されます。",
-      collectionQueue: "現在の捕獲キュー", queueEmpty: "すぐ捕獲できる自動目標はありません", waitingCondition: "条件待ち", moneyFarm: "天候待ちの間にコイン稼ぎ", storyLocked: "ストーリーで未解放", deferTarget: "後回し", restoreTarget: "元に戻す", deferredTargets: "後回し中の目標", deferredStatus: "後回し中", deferredUnavailable: "現在は捕獲可能なキューにありません", deferNote: "ほかに捕獲可能な目標がある間は後回しにします。ほかに候補がなければ捕獲します。",
+      collectionQueue: "現在の捕獲キュー", queueEmpty: "すぐ捕獲できる自動目標はありません", waitingCondition: "条件待ち", moneyFarm: "天候待ちの間にコイン稼ぎ", storyLocked: "ストーリーで未解放", prioritizeConditions: "天気・時間限定を優先", deferTarget: "後回し", restoreTarget: "元に戻す", deferredTargets: "後回し中の目標", deferredStatus: "後回し中", deferredUnavailable: "現在は捕獲可能なキューにありません", deferNote: "ほかに捕獲可能な目標がある間は後回しにします。ほかに候補がなければ捕獲します。",
       roamers: "徘徊伝説", fixedLegendaryHeading: "固定地点とその他の伝説・幻", roamerNote: "上で選んだ地域を使用します。出現中の徘徊目標を優先し、いない場合は条件を満たす固定地点に挑戦します。",
       teamCopy: "チーム提案とコピー", lockTeam: "チーム5を固定（自動で上書きしない）", team: "チーム", copy: "コピー", regenerate: "現在の目標のチームを再生成",
       autoBuddyTitle: "相棒の自動育成", autoBuddy: "相棒ポケモンを自動で選択・交代", autoBuddyScope: "相棒候補の範囲", autoBuddyScopeAll: "チームとPCすべて", autoBuddyScopeTeam: "チームのみ", autoBuddyScopeBox: "PCのみ（チーム外）",
@@ -146,7 +146,7 @@
       autoPushCollectionNote: "When no target is catchable but story-locked targets remain, advance only to the next unlock and rescan immediately.",
       manualPlaceholder: "Priority numbers, e.g. 214,201-H,493-A", apply: "Apply",
       targetNote: "Only uncaught targets with a location in scope are added. Story-locked locations can be unlocked by collection story advancement.",
-      collectionQueue: "Current catch queue", queueEmpty: "No automatic target is immediately available", waitingCondition: "Waiting for conditions", moneyFarm: "Farming money while waiting for weather", deferTarget: "Defer", restoreTarget: "Restore", deferredTargets: "Deferred targets", deferredStatus: "Deferred", deferredUnavailable: "Not currently in the catchable queue", deferNote: "Deferred targets follow other catchable targets; they are still attempted when no other target is available.",
+      collectionQueue: "Current catch queue", queueEmpty: "No automatic target is immediately available", waitingCondition: "Waiting for conditions", moneyFarm: "Farming money while waiting for weather", prioritizeConditions: "Prioritize time/weather exclusives", deferTarget: "Defer", restoreTarget: "Restore", deferredTargets: "Deferred targets", deferredStatus: "Deferred", deferredUnavailable: "Not currently in the catchable queue", deferNote: "Deferred targets follow other catchable targets; they are still attempted when no other target is available.",
       storyLocked: "Story not yet unlocked",
       roamers: "Roaming legendaries", fixedLegendaryHeading: "Fixed locations and other Legendary or Mythical Pokémon", roamerNote: "Uses the selected regions. Active roamers take priority, then available fixed encounters.",
       teamCopy: "Team recommendation and copy", lockTeam: "Lock Team 5; never overwrite it", team: "Team", copy: "Copy", regenerate: "Regenerate team for current target",
@@ -201,6 +201,7 @@
     duplicateKeepRegions: ["kanto", "johto", "hoenn", "sinnoh", "unova"],
     manualTargets: [],
     deferredTargets: [],
+    prioritizeConditions: false,
     roamingPriority: [...ROAMING_LEGENDARIES],
     berries: Object.fromEntries(Object.keys(BERRIES).map((key) => [key, { enabled: false, reserve: 0 }])),
   };
@@ -3964,7 +3965,11 @@
     }
     const dex = roadDexPrerequisitePlan(save, zones);
     if (dex) {
-      if (collectMissing && shouldDeferPrerequisite(dex, refreshCollectionQueue(save), settings.deferredTargets || [])) {
+      const queue = collectMissing ? refreshCollectionQueue(save) : [];
+      const queuedDex = queue.find((candidate) => candidate.speciesId === dex.speciesId) || dex;
+      if (collectMissing && !settings.manualTargets.includes(dex.speciesId)
+        && (shouldDeferPrerequisite(dex, queue, settings.deferredTargets || [])
+          || (settings.prioritizeConditions && queue[0] && comparePriority(planPriority(save, queue[0]), planPriority(save, queuedDex)) < 0))) {
         if (runtime.targetPlan?.prerequisiteFor && runtime.targetPlan.speciesId === dex.speciesId) clearCollectionTarget();
         return false;
       }
@@ -4135,10 +4140,45 @@
     const regionRank = collectionRegionRank(save, plan);
     const efficiency = collectionPlanEfficiency(save, plan);
     const deferredIndex = (settings.deferredTargets || []).indexOf(plan.speciesId);
-    if (deferredIndex >= 0) return [3, deferredIndex, regionRank, -efficiency];
     if (manualIndex >= 0) return [0, manualIndex, regionRank, -efficiency];
-    if (plan.weatherLimited) return [1, regionRank, weatherFlexibility(save, plan), plan.weight || 0, -efficiency];
+    if (deferredIndex >= 0) return [3, deferredIndex, regionRank, -efficiency];
+    if (settings.prioritizeConditions && Number.isInteger(plan.conditionRank)) return [1, plan.conditionRank, regionRank, -efficiency];
     return [2, regionRank, 0, -efficiency];
+  }
+
+  // Aggregate all unlocked routes so a species with an unrestricted alternative
+  // is not treated as limited merely because one of its routes is limited.
+  function conditionAvailabilityIndex(save) {
+    const masks = new Map();
+    const add = (id, bit) => masks.set(Number(id), (masks.get(Number(id)) || 0) | bit);
+    for (const item of availableChapters(save)) {
+      for (const route of item.routes) {
+        for (const [phase, weather, bit] of [["morning", null, 1], ["day", null, 1], ["night", null, 2], ["day", "rain", 4], ["night", "rain", 4], ["day", "storm", 8], ["night", "storm", 8]]) {
+          if (Object.hasOwn(route, "weather") && route.weather !== weather) continue;
+          if (item.weather && !(Array.isArray(item.weather) ? item.weather.includes(weather) : item.weather === weather)) continue;
+          const actualPhase = item.day && !(save.adv.unlocked > item.index) ? "day" : phase;
+          for (const id of Object.keys(routeWeights(route, actualPhase, weather))) add(id, bit);
+        }
+      }
+      for (const encounter of item.staticEncounters || []) {
+        for (const [phase, weather, bit] of [["day", null, 1], ["night", null, 2], ["day", "rain", 4], ["night", "rain", 4], ["day", "storm", 8], ["night", "storm", 8]]) {
+          const actualPhase = item.day && !(save.adv.unlocked > item.index) ? "day" : phase;
+          if ((encounter.night && actualPhase !== "night") || (encounter.day && actualPhase === "night")) continue;
+          if (encounter.skies?.length && !encounter.skies.includes(weather)) continue;
+          add(encounter.id, bit);
+        }
+      }
+    }
+    return masks;
+  }
+
+  function conditionRank(mask) {
+    if ((mask & 3) === 3) return null;
+    if (mask & 1) return 3;
+    if (mask & 2) return 2;
+    if (mask & 4) return 1;
+    if (mask & 8) return 0;
+    return null;
   }
 
   function comparePriority(left, right) {
@@ -4151,9 +4191,14 @@
 
   function buildCollectionQueue(save) {
     const bestBySpecies = new Map();
+    const availability = settings.prioritizeConditions ? conditionAvailabilityIndex(save) : null;
     for (const [id] of Object.entries(DATA.species)) {
       if (isSpecialComplete(save, Number(id))) continue;
-      const option = collectionPlansForSpecies(save, Number(id))[0];
+      const plans = collectionPlansForSpecies(save, Number(id));
+      const option = plans[0];
+      if (option && availability && !plans.some((plan) => plan.special)) {
+        option.conditionRank = conditionRank(availability.get(Number(id)) || 0);
+      }
       if (option) bestBySpecies.set(Number(id), option);
     }
     return [...bestBySpecies.values()].sort((a, b) => comparePriority(planPriority(save, a), planPriority(save, b)));
@@ -4187,7 +4232,7 @@
       .map((region) => `${region}:${collectionTeamLevelForRegion(save, region).toFixed(2)}`)
       .join(",");
     return [Math.floor(now / DATA.weather.slotMs), daytimePhaseAt(now), caught, settings.regionScope,
-      settings.customRegions.join(","), settings.manualTargets.join(","), (settings.deferredTargets || []).join(","), roamWeather, unlocks, teamLevels, nativeCounters.join(":")].join(";");
+      settings.customRegions.join(","), settings.manualTargets.join(","), (settings.deferredTargets || []).join(","), settings.prioritizeConditions ? 1 : 0, roamWeather, unlocks, teamLevels, nativeCounters.join(":")].join(";");
   }
 
   function refreshCollectionQueue(save, force = false) {
@@ -4572,10 +4617,11 @@
       }
     }
 
-    const preferred = prerequisitePlan || refreshCollectionQueue(save)[0] || null;
+    const queue = refreshCollectionQueue(save);
+    const preferred = prerequisitePlan || queue[0] || null;
     if (runtime.targetPlan && !runtime.targetPlan.roaming && preferred && preferred.speciesId !== runtime.targetPlan.speciesId) {
       const shouldPreempt = runtime.targetPlan.moneyFarm
-        || comparePriority(planPriority(save, preferred), planPriority(save, runtime.targetPlan)) < 0;
+        || comparePriority(planPriority(save, preferred), planPriority(save, queue.find((plan) => plan.speciesId === runtime.targetPlan.speciesId) || runtime.targetPlan)) < 0;
       if (shouldPreempt) {
         const oldName = runtime.targetPlan.moneyFarm ? t("moneyFarm") : species(runtime.targetPlan.speciesId)?.n;
         log(language() === "ja" ? `${pokemonDisplayName(preferred.speciesId)}の優先順位を適用し、現在の目標を中断して再検討します` : `${species(preferred.speciesId)?.n || preferred.speciesId}优先级已生效，暂停${oldName || "当前目标"}并重新规划`);
@@ -5145,7 +5191,7 @@
       .pca-lang{max-width:92px;font-size:11px;padding:3px}
       .pca-priority-item{display:grid;grid-template-columns:1fr auto 30px 30px;gap:5px;align-items:center;margin:5px 0}.pca-priority-item span{color:#8999bd;font-size:11px;text-align:right}.pca-priority-item .pca-btn{padding:3px 0}
       .pca-targets{display:grid;gap:4px;margin-top:6px}.pca-target{display:flex;justify-content:space-between;gap:8px;border:1px solid #3b4667;border-radius:6px;padding:4px 6px;background:#171c2d}.pca-target small{color:#8fa0c6;text-align:right}.pca-target.valid{border-color:#35684c}.pca-target.warn{border-color:#766129}.pca-target.invalid{border-color:#7b3941;color:#ff9b94}
-      .pca-queue-title{margin-top:10px!important}
+      .pca-queue-heading{flex-wrap:wrap;margin-top:10px}.pca-queue-heading h4{margin:0}.pca-queue-heading label{margin:0 0 0 auto}
       .pca-catch-list{max-height:220px;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:4px;padding-right:4px}.pca-target .pca-btn{flex:0 0 auto;padding:3px 7px}.pca-target small{flex:1}.pca-deferred-list{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
       .pca-task-grid{display:grid;grid-template-columns:1fr;gap:7px}.pca-task-btn{width:100%;min-height:36px}.pca-controls .pca-btn{flex:1}
       .pca-region-list{flex-wrap:wrap}
@@ -5187,7 +5233,7 @@
             <div class="pca-row"><input class="pca-select pca-grow" id="pca-manual-targets" value="${manualTargetsInputValue()}" placeholder="${t("manualPlaceholder")}"><button class="pca-btn" data-act="targets">${t("apply")}</button></div>
             <div id="pca-manual-target-preview" class="pca-targets pca-note">${manualTargetPreviewHtml(manualTargetsInputValue())}</div>
             <div class="pca-note">${t("targetNote")}</div>
-            <h4 class="pca-queue-title">${t("collectionQueue")}</h4>
+            <div class="pca-row pca-queue-heading"><h4>${t("collectionQueue")}</h4><label class="pca-row"><input type="checkbox" data-setting="prioritizeConditions" ${settings.prioritizeConditions ? "checked" : ""}>${t("prioritizeConditions")}</label></div>
             <div id="pca-collection-queue" class="pca-targets"><div class="pca-note">${t("queueEmpty")}</div></div>
           </div>
           <div class="pca-card"><h4>${t("roamers")}</h4>
@@ -5351,6 +5397,10 @@
       const setting = event.target.dataset.setting;
       if (setting) {
         settings[setting] = event.target.checked;
+        if (setting === "prioritizeConditions") {
+          runtime.collectionQueueSignature = "";
+          try { refreshCollectionQueue(readSave(), true); renderCollectionQueue(); } catch { /* save not ready */ }
+        }
         if (setting === "autoBuddy") {
           runtime.lastBuddyCheckAt = 0;
           runtime.buddyStatus = "";
