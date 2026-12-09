@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.22
+// @version      0.17.23
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.22";
+  const VERSION = "0.17.23";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -4615,7 +4615,7 @@
           runtime.teamPlan = null;
           runtime.teamStatus = farm
             ? `${t("moneyFarm")}：${farm.chapterName}`
-            : `${t("waitingCondition")}：${waiting.chapterName} · ${new Date(waiting.availableAt).toLocaleString()}`;
+            : `${t("waitingCondition")}：${language() === "ja" ? chapterDisplayName(waiting.chapter) : waiting.chapterName} · ${new Date(waiting.availableAt).toLocaleString()}`;
           return;
         }
         runtime.waitingPlan = null;
@@ -4994,11 +4994,11 @@
           if (potentialWildTarget(save, id)) {
             const waiting = nextConditionalPlan(save, 168, [id]);
             state = waiting
-              ? `${t("waitingCondition")}：${waiting.chapterName} · ${new Date(waiting.availableAt).toLocaleString()}`
+              ? `${t("waitingCondition")}：${language() === "ja" ? chapterDisplayName(waiting.chapter) : waiting.chapterName} · ${new Date(waiting.availableAt).toLocaleString()}`
               : t("waitingCondition");
           } else if (potentialWildTarget(save, id, { includeStoryLocked: true })) {
             const locked = storyLockedChapterForSpecies(save, id);
-            state = `${t("storyLocked")}：${locked?.name || "—"}`;
+            state = `${t("storyLocked")}：${language() === "ja" && locked ? chapterDisplayName(locked.index) : locked?.name || "—"}`;
           } else {
             state = t("noWildPlace");
           }
