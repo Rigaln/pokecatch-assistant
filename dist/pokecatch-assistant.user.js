@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.23
+// @version      0.17.24
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,14 +25,14 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.23";
+  const VERSION = "0.17.24";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
   const ROAMING_GROUPS = DATA.roamingGroups;
   const ROAMING_LEGENDARIES = ROAMING_GROUPS.flatMap(({ ids }) => ids);
   const REGION_ORDER = ["kanto", "johto", "hoenn", "sinnoh", "unova"];
-  const COLLECTION_QUEUE_LIMIT = 5;
+  const COLLECTION_QUEUE_LIMIT = 10;
   const DEFAULT_LEVEL_WEIGHT = 0.22;
   const COLLECTION_LEVEL_WEIGHT = 1.2;
   const ROAMING_PREFERRED_LEVEL = 90;
@@ -71,7 +71,7 @@
       autoPushCollectionNote: "当前没有可抓目标、但仍有目标被剧情锁定时，推进到下一次解锁后立即重新扫描；不会连续快速推图。",
       manualPlaceholder: "手动优先编号，如 214,201-H,493-A", apply: "应用",
       targetNote: "只会加入尚未捕获、且在所选范围内存在获取地点的目标；剧情未解锁时可由全收集推图逐步解锁，按填写顺序优先。",
-      collectionQueue: "当前待抓队列", queueEmpty: "当前没有可立即捕获的自动目标", waitingCondition: "等待条件", moneyFarm: "刷钱等待天气",
+      collectionQueue: "当前待抓队列", queueEmpty: "当前没有可立即捕获的自动目标", waitingCondition: "等待条件", moneyFarm: "刷钱等待天气", deferTarget: "稍后捕获", restoreTarget: "恢复优先级", deferredTargets: "稍后捕获的目标", deferNote: "排到其他可捕获目标之后；没有其他目标时仍会处理。",
       storyLocked: "剧情尚未解锁",
       roamers: "徘徊神兽", fixedLegendaryHeading: "固定地点与其他传说／幻兽", roamerNote: "收集遵循上方地区范围。实时徘徊目标优先，未出现时挑战满足条件的固定地点。",
       teamCopy: "阵容与队伍复制", lockTeam: "锁定第五队，不自动覆盖", team: "队伍", copy: "复制", regenerate: "重新生成当前目标阵容",
@@ -115,7 +115,7 @@
       autoPushCollection: "図鑑完成のためストーリーを進める", autoPushCollectionNote: "捕獲可能な目標がなく、ストーリーで未解放の目標が残る場合、次の解放地点までだけ進めて直ちに再検索します。",
       manualPlaceholder: "優先する番号（例: 214,201-H,493-A）", apply: "適用",
       targetNote: "未捕獲かつ選択範囲内に出現場所がある目標だけを追加します。ストーリー未解放の場所は、図鑑収集の進行で解放できます。入力順に優先されます。",
-      collectionQueue: "現在の捕獲キュー", queueEmpty: "すぐ捕獲できる自動目標はありません", waitingCondition: "条件待ち", moneyFarm: "天候待ちの間にコイン稼ぎ", storyLocked: "ストーリーで未解放",
+      collectionQueue: "現在の捕獲キュー", queueEmpty: "すぐ捕獲できる自動目標はありません", waitingCondition: "条件待ち", moneyFarm: "天候待ちの間にコイン稼ぎ", storyLocked: "ストーリーで未解放", deferTarget: "後回し", restoreTarget: "元に戻す", deferredTargets: "後回し中の目標", deferNote: "ほかに捕獲可能な目標がある間は後回しにします。ほかに候補がなければ捕獲します。",
       roamers: "徘徊伝説", fixedLegendaryHeading: "固定地点とその他の伝説・幻", roamerNote: "上で選んだ地域を使用します。出現中の徘徊目標を優先し、いない場合は条件を満たす固定地点に挑戦します。",
       teamCopy: "チーム提案とコピー", lockTeam: "チーム5を固定（自動で上書きしない）", team: "チーム", copy: "コピー", regenerate: "現在の目標のチームを再生成",
       autoBuddyTitle: "相棒の自動育成", autoBuddy: "相棒ポケモンを自動で選択・交代", autoBuddyScope: "相棒候補の範囲", autoBuddyScopeAll: "チームとPCすべて", autoBuddyScopeTeam: "チームのみ", autoBuddyScopeBox: "PCのみ（チーム外）",
@@ -146,7 +146,7 @@
       autoPushCollectionNote: "When no target is catchable but story-locked targets remain, advance only to the next unlock and rescan immediately.",
       manualPlaceholder: "Priority numbers, e.g. 214,201-H,493-A", apply: "Apply",
       targetNote: "Only uncaught targets with a location in scope are added. Story-locked locations can be unlocked by collection story advancement.",
-      collectionQueue: "Current catch queue", queueEmpty: "No automatic target is immediately available", waitingCondition: "Waiting for conditions", moneyFarm: "Farming money while waiting for weather",
+      collectionQueue: "Current catch queue", queueEmpty: "No automatic target is immediately available", waitingCondition: "Waiting for conditions", moneyFarm: "Farming money while waiting for weather", deferTarget: "Defer", restoreTarget: "Restore", deferredTargets: "Deferred targets", deferNote: "Deferred targets follow other catchable targets; they are still attempted when no other target is available.",
       storyLocked: "Story not yet unlocked",
       roamers: "Roaming legendaries", fixedLegendaryHeading: "Fixed locations and other Legendary or Mythical Pokémon", roamerNote: "Uses the selected regions. Active roamers take priority, then available fixed encounters.",
       teamCopy: "Team recommendation and copy", lockTeam: "Lock Team 5; never overwrite it", team: "Team", copy: "Copy", regenerate: "Regenerate team for current target",
@@ -200,6 +200,7 @@
     autoPushForCollection: true,
     duplicateKeepRegions: ["kanto", "johto", "hoenn", "sinnoh", "unova"],
     manualTargets: [],
+    deferredTargets: [],
     roamingPriority: [...ROAMING_LEGENDARIES],
     berries: Object.fromEntries(Object.keys(BERRIES).map((key) => [key, { enabled: false, reserve: 0 }])),
   };
@@ -294,6 +295,7 @@
     try {
       const loaded = mergeDeep(DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"));
       loaded.candidatePool = normalizeCandidatePool(loaded.candidatePool);
+      loaded.deferredTargets = [...new Set((Array.isArray(loaded.deferredTargets) ? loaded.deferredTargets : []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0 && species(id)))];
       if (!["all", "team", "box"].includes(loaded.buddyScope)) loaded.buddyScope = "all";
       if (![20, 50, 100].includes(Number(loaded.debugLimit))) loaded.debugLimit = 20;
       return loaded;
@@ -3902,6 +3904,10 @@
     return true;
   }
 
+  function shouldDeferPrerequisite(plan, queue, deferredIds) {
+    return deferredIds.includes(plan.speciesId) && queue.some((candidate) => !deferredIds.includes(candidate.speciesId));
+  }
+
   async function legendaryCollectionTick(save, collectMissing) {
     const old = runtime.targetPlan;
     if (old?.special && isSpecialComplete(save, old.speciesId)) {
@@ -3958,6 +3964,10 @@
     }
     const dex = roadDexPrerequisitePlan(save, zones);
     if (dex) {
+      if (collectMissing && shouldDeferPrerequisite(dex, refreshCollectionQueue(save), settings.deferredTargets || [])) {
+        if (runtime.targetPlan?.prerequisiteFor && runtime.targetPlan.speciesId === dex.speciesId) clearCollectionTarget();
+        return false;
+      }
       await collectTick(save, { trackRoamers: false, collectMissing: true, prerequisitePlan: dex });
       return true;
     }
@@ -4124,6 +4134,8 @@
     const manualIndex = settings.manualTargets.indexOf(plan.speciesId);
     const regionRank = collectionRegionRank(save, plan);
     const efficiency = collectionPlanEfficiency(save, plan);
+    const deferredIndex = (settings.deferredTargets || []).indexOf(plan.speciesId);
+    if (deferredIndex >= 0) return [3, deferredIndex, regionRank, -efficiency];
     if (manualIndex >= 0) return [0, manualIndex, regionRank, -efficiency];
     if (plan.weatherLimited) return [1, regionRank, weatherFlexibility(save, plan), plan.weight || 0, -efficiency];
     return [2, regionRank, 0, -efficiency];
@@ -4175,7 +4187,7 @@
       .map((region) => `${region}:${collectionTeamLevelForRegion(save, region).toFixed(2)}`)
       .join(",");
     return [Math.floor(now / DATA.weather.slotMs), daytimePhaseAt(now), caught, settings.regionScope,
-      settings.customRegions.join(","), settings.manualTargets.join(","), roamWeather, unlocks, teamLevels, nativeCounters.join(":")].join(";");
+      settings.customRegions.join(","), settings.manualTargets.join(","), (settings.deferredTargets || []).join(","), roamWeather, unlocks, teamLevels, nativeCounters.join(":")].join(";");
   }
 
   function refreshCollectionQueue(save, force = false) {
@@ -5134,6 +5146,7 @@
       .pca-priority-item{display:grid;grid-template-columns:1fr auto 30px 30px;gap:5px;align-items:center;margin:5px 0}.pca-priority-item span{color:#8999bd;font-size:11px;text-align:right}.pca-priority-item .pca-btn{padding:3px 0}
       .pca-targets{display:grid;gap:4px;margin-top:6px}.pca-target{display:flex;justify-content:space-between;gap:8px;border:1px solid #3b4667;border-radius:6px;padding:4px 6px;background:#171c2d}.pca-target small{color:#8fa0c6;text-align:right}.pca-target.valid{border-color:#35684c}.pca-target.warn{border-color:#766129}.pca-target.invalid{border-color:#7b3941;color:#ff9b94}
       .pca-queue-title{margin-top:10px!important}
+      .pca-catch-list{max-height:220px;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:4px;padding-right:4px}.pca-target .pca-btn{flex:0 0 auto;padding:3px 7px}.pca-target small{flex:1}.pca-deferred-list{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
       .pca-task-grid{display:grid;grid-template-columns:1fr;gap:7px}.pca-task-btn{width:100%;min-height:36px}.pca-controls .pca-btn{flex:1}
       .pca-region-list{flex-wrap:wrap}
       #${PANEL_ID}.training-open .pca-dialog{width:min(780px,calc(100vw - 32px))}.pca-training-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:5px;max-height:38vh;overflow:auto;margin:8px 0}.pca-training-mon{display:flex;align-items:flex-start;gap:6px;padding:7px;background:#111827;border:1px solid #3a4560;border-radius:8px;cursor:pointer}.pca-training-mon:has(input:checked){border-color:#75a2ff;background:#243556}.pca-training-mon.unavailable{opacity:.65}.pca-training-mon small{display:block;color:#a4b3d1;font-size:11px;margin-top:3px}.pca-training-min{width:82px}
@@ -5298,6 +5311,7 @@
       else if (action === "dup-off") bulkSetDuplicateKeeps(false);
       else if (action === "dup-cancel" && runtime.duplicateKeep?.active) runtime.duplicateKeep.cancelled = true;
       else if (action === "targets") applyManualTargets();
+      else if (action === "defer-target") toggleDeferredTarget(Number(event.target.closest("[data-target-id]")?.dataset.targetId));
       else if (action === "roam-up") moveRoamingPriority(Number(event.target.closest("[data-roamer]")?.dataset.roamer), -1);
       else if (action === "roam-down") moveRoamingPriority(Number(event.target.closest("[data-roamer]")?.dataset.roamer), 1);
       else if (action === "copydiag") navigator.clipboard.writeText(JSON.stringify(runtime.error || { status: t("noError"), build: gameBuild() }, null, 2));
@@ -5584,26 +5598,52 @@
     log(language() === "ja" ? (settings.manualTargets.length ? `手動で指定した優先目標：${settings.manualTargets.map(pokemonDisplayName).join("、")}` : "未捕獲図鑑の自動順序に戻しました") : settings.manualTargets.length ? `手动优先目标：${settings.manualTargets.map((id) => species(id).n).join("、")}` : "已恢复自动缺失图鉴排序");
   }
 
+  function toggleDeferredTarget(id) {
+    if (!Number.isSafeInteger(id) || !species(id)) return;
+    const deferred = settings.deferredTargets || [];
+    settings.deferredTargets = deferred.includes(id) ? deferred.filter((item) => item !== id) : [...deferred, id];
+    saveSettings();
+    runtime.collectionQueueSignature = "";
+    try { refreshCollectionQueue(readSave(), true); } catch { /* game not ready */ }
+    renderCollectionQueue();
+  }
+
+  function collectionConditionLabel(value) {
+    if (language() !== "ja") return value;
+    return ({ morning: "朝", day: "昼", night: "夜", rain: "雨", storm: "雷雨", sun: "晴れ", sand: "砂嵐", snow: "雪", ash: "火山灰", fog: "霧", blizzard: "吹雪", breeze: "そよ風", gale: "強風" })[value] || value;
+  }
+
   function renderCollectionQueue() {
     const root = document.querySelector("#pca-collection-queue");
     if (!root) return;
+    const scrollTop = root.querySelector(".pca-catch-list")?.scrollTop || 0;
     const automatic = runtime.collectionQueue
       .filter((plan) => !settings.manualTargets.includes(plan.speciesId))
       .slice(0, COLLECTION_QUEUE_LIMIT);
+    const deferred = (settings.deferredTargets || []).filter((id) => species(id));
+    const deferredHtml = deferred.length ? `<div class="pca-note">${escapeHtml(t("deferredTargets"))}：</div><div class="pca-deferred-list">${deferred.map((id) => `<button type="button" class="pca-btn" data-act="defer-target" data-target-id="${id}">${escapeHtml(pokemonDisplayName(id))} · ${escapeHtml(t("restoreTarget"))}</button>`).join("")}</div>` : "";
     if (!automatic.length) {
       const waiting = runtime.waitingPlan;
       root.innerHTML = waiting
         ? `<div class="pca-target warn"><span>${escapeHtml(t("waitingCondition"))}</span><small>${escapeHtml(`${pokemonDisplayName(waiting.speciesId)} · ${new Date(waiting.availableAt).toLocaleString()}`)}</small></div>`
         : `<div class="pca-note">${escapeHtml(t("queueEmpty"))}</div>`;
+      root.innerHTML += deferredHtml;
       return;
     }
-    root.innerHTML = automatic.map((plan, index) => {
-      const condition = [plan.phase, plan.weather].filter(Boolean).join(" / ");
+    const entries = automatic.map((plan, index) => {
+      const condition = [plan.phase, plan.weather].filter(Boolean).map(collectionConditionLabel).join(" / ");
       const region = chapter(plan.chapter)?.region;
       const state = `${region ? `${t(region)} · ` : ""}${language() === "ja" ? chapterDisplayName(plan.chapter) : plan.chapterName} · ${language() === "ja" ? (JAPANESE_ZONE_NAMES[plan.sourceZone] || JAPANESE_ROUTE_NAMES[plan.sourceZone] || window.I18N?.ja?.[plan.sourceZone] || plan.zone) : plan.zone}${condition ? ` · ${condition}` : ""}`;
       const active = runtime.targetPlan?.speciesId === plan.speciesId ? " valid" : "";
-      return `<div class="pca-target${active}"><span>${index + 1}. #${escapeHtml(speciesDisplayNumber(plan.speciesId))} ${escapeHtml(pokemonDisplayName(plan.speciesId))}</span><small>${escapeHtml(state)}</small></div>`;
+      const isDeferred = deferred.includes(plan.speciesId);
+      return `<div class="pca-target${active}"><span>${index + 1}. #${escapeHtml(speciesDisplayNumber(plan.speciesId))} ${escapeHtml(pokemonDisplayName(plan.speciesId))}</span><small>${escapeHtml(state)}</small><button type="button" class="pca-btn" data-act="defer-target" data-target-id="${plan.speciesId}" aria-label="${escapeHtml(pokemonDisplayName(plan.speciesId))} · ${escapeHtml(t(isDeferred ? "restoreTarget" : "deferTarget"))}">${escapeHtml(t(isDeferred ? "restoreTarget" : "deferTarget"))}</button></div>`;
     }).join("");
+    const html = `<div class="pca-catch-list" tabindex="0" aria-label="${escapeHtml(t("collectionQueue"))}">${entries}</div><div class="pca-note">${escapeHtml(t("deferNote"))}</div>${deferredHtml}`;
+    if (root.innerHTML !== html) {
+      root.innerHTML = html;
+      const list = root.querySelector(".pca-catch-list");
+      if (list) list.scrollTop = scrollTop;
+    }
   }
 
   function renderCollectionScope(save) {

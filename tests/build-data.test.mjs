@@ -49,6 +49,75 @@ function sourceFunctions(names, context = {}) {
   return sandbox.result;
 }
 
+test("deferred catch targets follow other available targets and can be restored", () => {
+  const settings = { manualTargets: [], deferredTargets: [9] };
+  const { planPriority, comparePriority } = sourceFunctions(["planPriority", "comparePriority"], {
+    settings, collectionRegionRank: () => 0, collectionPlanEfficiency: () => 1,
+    weatherFlexibility: () => 1,
+  });
+  const blastoise = { speciesId: 9 };
+  const onix = { speciesId: 95 };
+  assert.ok(comparePriority(planPriority({}, onix), planPriority({}, blastoise)) < 0);
+  assert.ok(comparePriority(planPriority({}, blastoise), planPriority({}, onix)) > 0);
+  settings.deferredTargets = [];
+  assert.equal(comparePriority(planPriority({}, onix), planPriority({}, blastoise)), 0);
+});
+
+test("deferring and restoring a target persists it and rebuilds the queue", () => {
+  const settings = { deferredTargets: [] };
+  const runtime = { collectionQueueSignature: "old" };
+  let saves = 0;
+  let refreshes = 0;
+  const { toggleDeferredTarget } = sourceFunctions(["toggleDeferredTarget"], {
+    settings, runtime, species: (id) => id === 9 ? {} : null,
+    saveSettings: () => { saves += 1; }, readSave: () => ({}),
+    refreshCollectionQueue: (_save, force) => { assert.equal(force, true); refreshes += 1; },
+    renderCollectionQueue: () => {},
+  });
+  toggleDeferredTarget(9);
+  assert.deepEqual(Array.from(settings.deferredTargets), [9]);
+  assert.equal(runtime.collectionQueueSignature, "");
+  toggleDeferredTarget(9);
+  assert.deepEqual(Array.from(settings.deferredTargets), []);
+  assert.equal(saves, 2);
+  assert.equal(refreshes, 2);
+});
+
+test("a deferred legendary prerequisite yields to other catchable targets", () => {
+  const shouldDeferPrerequisite = sourceFunction("shouldDeferPrerequisite");
+  const blastoise = { speciesId: 9 };
+  assert.equal(shouldDeferPrerequisite(blastoise, [blastoise, { speciesId: 95 }], [9]), true);
+  assert.equal(shouldDeferPrerequisite(blastoise, [blastoise], [9]), false);
+  assert.equal(shouldDeferPrerequisite(blastoise, [blastoise, { speciesId: 95 }], []), false);
+});
+
+test("catch queue conditions use Japanese labels without changing unknown values", () => {
+  const { collectionConditionLabel } = sourceFunctions(["collectionConditionLabel"], { language: () => "ja" });
+  assert.equal(collectionConditionLabel("day"), "昼");
+  assert.equal(collectionConditionLabel("rain"), "雨");
+  assert.equal(collectionConditionLabel("storm"), "雷雨");
+  assert.equal(collectionConditionLabel("future-weather"), "future-weather");
+});
+
+test("catch queue renders up to ten scrollable targets with defer and restore controls", () => {
+  const root = { innerHTML: "", querySelector: () => null };
+  const queue = Array.from({ length: 12 }, (_, i) => ({ speciesId: i + 1, chapter: 0, chapterName: "chapter", zone: "zone", phase: "day", weather: "rain" }));
+  const { renderCollectionQueue } = sourceFunctions(["collectionConditionLabel", "renderCollectionQueue"], {
+    document: { querySelector: () => root }, window: {},
+    runtime: { collectionQueue: queue, targetPlan: null },
+    settings: { manualTargets: [], deferredTargets: [9] }, COLLECTION_QUEUE_LIMIT: 10,
+    JAPANESE_ZONE_NAMES: {}, JAPANESE_ROUTE_NAMES: {}, language: () => "ja", t: (key) => key,
+    species: () => ({}), chapter: () => ({ region: "kanto" }), chapterDisplayName: () => "章",
+    speciesDisplayNumber: String, pokemonDisplayName: (id) => `ポケモン${id}`, escapeHtml: String,
+  });
+  renderCollectionQueue();
+  assert.equal((root.innerHTML.match(/class="pca-target/g) || []).length, 10);
+  assert.match(root.innerHTML, /pca-catch-list/);
+  assert.match(root.innerHTML, /昼 \/ 雨/);
+  assert.match(root.innerHTML, /data-target-id="9"/);
+  assert.match(root.innerHTML, /restoreTarget/);
+});
+
 test("screen navigation follows the active navigation button", async () => {
   let active = false;
   let clicks = 0;
@@ -134,11 +203,11 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.23", () => {
-  assert.equal(packageJson.version, "0.17.23");
-  assert.ok(source.includes("// @version      0.17.23"));
-  assert.ok(source.includes('const VERSION = "0.17.23"'));
-  assert.ok(viteConfig.includes('version: "0.17.23"'));
+test("userscript and development metadata share version 0.17.24", () => {
+  assert.equal(packageJson.version, "0.17.24");
+  assert.ok(source.includes("// @version      0.17.24"));
+  assert.ok(source.includes('const VERSION = "0.17.24"'));
+  assert.ok(viteConfig.includes('version: "0.17.24"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));
@@ -755,10 +824,10 @@ test("collection queue keeps region order and penalizes maps above the local tea
     > helpers.collectionPlanEfficiency(save, hardKantoPlan));
 });
 
-test("collection queue UI shows at most five automatic targets and waiting farms the strongest unlocked chapter", () => {
+test("collection queue UI shows at most ten automatic targets and waiting farms the strongest unlocked chapter", () => {
   assert.ok(source.includes('id="pca-collection-queue"'));
   assert.ok(source.includes(".filter((plan) => !settings.manualTargets.includes(plan.speciesId))"));
-  assert.ok(source.includes("const COLLECTION_QUEUE_LIMIT = 5;"));
+  assert.ok(source.includes("const COLLECTION_QUEUE_LIMIT = 10;"));
   assert.ok(source.includes(".slice(0, COLLECTION_QUEUE_LIMIT)"));
   assert.ok(source.includes("runtime.timer = setInterval(tick, 900)"));
   assert.ok(source.includes("Number(item?.until) > now ? 1 : 0"));
