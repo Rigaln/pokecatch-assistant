@@ -102,7 +102,7 @@ test("catch queue conditions use Japanese labels without changing unknown values
 test("catch queue renders up to ten scrollable targets with defer and restore controls", () => {
   const root = { innerHTML: "", querySelector: () => null };
   const queue = Array.from({ length: 12 }, (_, i) => ({ speciesId: i + 1, chapter: 0, chapterName: "chapter", zone: "zone", phase: "day", weather: "rain" }));
-  const { renderCollectionQueue } = sourceFunctions(["collectionConditionLabel", "renderCollectionQueue"], {
+  const { renderCollectionQueue } = sourceFunctions(["collectionConditionLabel", "selectQueueDisplayEntries", "renderCollectionQueue"], {
     document: { querySelector: () => root }, window: {},
     runtime: { collectionQueue: queue, targetPlan: null },
     settings: { manualTargets: [], deferredTargets: [9] }, COLLECTION_QUEUE_LIMIT: 10,
@@ -116,6 +116,19 @@ test("catch queue renders up to ten scrollable targets with defer and restore co
   assert.match(root.innerHTML, /昼 \/ 雨/);
   assert.match(root.innerHTML, /data-target-id="9"/);
   assert.match(root.innerHTML, /restoreTarget/);
+});
+
+test("deferred targets remain visible within ten entries even beyond the normal cutoff", () => {
+  const selectQueueDisplayEntries = sourceFunction("selectQueueDisplayEntries");
+  const queue = Array.from({ length: 20 }, (_, i) => ({ speciesId: i + 1 }));
+  const result = selectQueueDisplayEntries(queue, [], [20], 10);
+  assert.equal(result.length, 10);
+  assert.equal(result.at(-1).speciesId, 20);
+  assert.equal(result[0].speciesId, 1);
+  const unavailable = selectQueueDisplayEntries(queue, [], [99], 10);
+  assert.equal(unavailable.at(-1).speciesId, 99);
+  assert.equal(unavailable.at(-1).unavailable, true);
+  assert.equal(selectQueueDisplayEntries(queue, [], [], 10).at(-1).speciesId, 10);
 });
 
 test("screen navigation follows the active navigation button", async () => {
@@ -203,11 +216,11 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.24", () => {
-  assert.equal(packageJson.version, "0.17.24");
-  assert.ok(source.includes("// @version      0.17.24"));
-  assert.ok(source.includes('const VERSION = "0.17.24"'));
-  assert.ok(viteConfig.includes('version: "0.17.24"'));
+test("userscript and development metadata share version 0.17.25", () => {
+  assert.equal(packageJson.version, "0.17.25");
+  assert.ok(source.includes("// @version      0.17.25"));
+  assert.ok(source.includes('const VERSION = "0.17.25"'));
+  assert.ok(viteConfig.includes('version: "0.17.25"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));
@@ -826,9 +839,9 @@ test("collection queue keeps region order and penalizes maps above the local tea
 
 test("collection queue UI shows at most ten automatic targets and waiting farms the strongest unlocked chapter", () => {
   assert.ok(source.includes('id="pca-collection-queue"'));
-  assert.ok(source.includes(".filter((plan) => !settings.manualTargets.includes(plan.speciesId))"));
+  assert.ok(source.includes("queue.filter((plan) => !manualTargets.includes(plan.speciesId))"));
   assert.ok(source.includes("const COLLECTION_QUEUE_LIMIT = 10;"));
-  assert.ok(source.includes(".slice(0, COLLECTION_QUEUE_LIMIT)"));
+  assert.ok(source.includes("selectQueueDisplayEntries(runtime.collectionQueue, settings.manualTargets, deferred, COLLECTION_QUEUE_LIMIT)"));
   assert.ok(source.includes("runtime.timer = setInterval(tick, 900)"));
   assert.ok(source.includes("Number(item?.until) > now ? 1 : 0"));
   assert.ok(source.includes("JSON.stringify(save.stats?.byReg || {})"));
