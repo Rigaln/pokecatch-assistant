@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.20
+// @version      0.17.21
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.20";
+  const VERSION = "0.17.21";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -1743,11 +1743,12 @@
   }
 
   async function openScreen(name) {
-    if (document.getElementById(`screen-${name}`)?.classList.contains("active")) return;
     const button = document.querySelector(`#tabs [data-screen="${name}"]`);
     if (!button) throw new Error(`找不到${name}页面按钮`);
-    await pacedClick(button, `${name}页面按钮`);
-    await waitFor(() => document.getElementById(`screen-${name}`)?.classList.contains("active"), { label: `${name}页面` });
+    if (!button.classList.contains("active")) {
+      await pacedClick(button, `${name}页面按钮`);
+      await waitFor(() => button.classList.contains("active"), { label: `${name}页面` });
+    }
   }
 
   function raidDateKey(timestamp = Date.now()) {
