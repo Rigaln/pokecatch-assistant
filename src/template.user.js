@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokeCatch Assistant / 図鑑・ストーリーアシスタント
 // @namespace    local.pokecatch.assistant
-// @version      0.17.21
+// @version      0.17.22
 // @description  Story, Pokédex, roaming, team and berry automation / ストーリー・図鑑・徘徊・チーム・きのみの自動化。
 // @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
 // @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js
@@ -25,7 +25,7 @@
   const SETTINGS_KEY = "pca.settings.v1";
   const SESSION_KEY = "pca.session.v1";
   const PANEL_ID = "pca-panel";
-  const VERSION = "0.17.21";
+  const VERSION = "0.17.22";
   const PROJECT_URL = "https://github.com/stdAri/pokecatch-assistant";
   const ISSUES_URL = `${PROJECT_URL}/issues/new`;
   const COMPATIBLE_APP_BUILDS = new Set([DATA.appBuild, "7acad22262", "021c85dbba", "6e45170313"]);
@@ -398,14 +398,24 @@
     renderLog();
   }
 
+  function japaneseDiagnosticText(value) {
+    const text = String(value);
+    const screens = { team: "チーム", adventure: "冒険", raid: "レイド", map: "地図", pension: "育て屋", pokedex: "図鑑" };
+    const timeout = text.match(/^等待(team|adventure|raid|map|pension|pokedex)页面超时$/);
+    if (timeout) return `${screens[timeout[1]]}画面への切り替え待ちがタイムアウトしました`;
+    const missing = text.match(/^找不到(team|adventure|raid|map|pension|pokedex)页面按钮$/);
+    if (missing) return `${screens[missing[1]]}画面のボタンが見つかりません`;
+    return ({ "主循环": "メイン処理", "兼容性检查": "互換性の確認", "规划缺失图鉴": "未捕獲の図鑑を計画", "检查每日团体战": "デイリーレイドの確認", "神兽状态冲突": "徘徊ポケモンの状態が一致しません", "神兽前置路线": "伝説ポケモンの前提ルート" })[text] || text;
+  }
+
   function diagnostic(phase, error, extra = {}) {
     let save = null;
     try { save = readSave(); } catch { /* ignore */ }
     const observed = extra.observed || String(error?.message || error);
     const raidScreenTimeout = phase === "检查每日团体战" && observed === "等待raid页面超时";
     const adventureTimeout = phase === "规划缺失图鉴" && observed === "等待adventure页面超时";
-    const displayPhase = language() === "ja" && raidScreenTimeout ? "デイリーレイドの確認" : language() === "ja" && adventureTimeout ? "未捕獲の図鑑を計画" : phase;
-    const displayObserved = language() === "ja" && raidScreenTimeout ? "レイド画面への切り替えを確認できませんでした（タイムアウト）。" : language() === "ja" && adventureTimeout ? "冒険画面への切り替えを確認できませんでした（タイムアウト）。" : observed;
+    const displayPhase = language() === "ja" && raidScreenTimeout ? "デイリーレイドの確認" : language() === "ja" && adventureTimeout ? "未捕獲の図鑑を計画" : language() === "ja" ? japaneseDiagnosticText(phase) : phase;
+    const displayObserved = language() === "ja" && raidScreenTimeout ? "レイド画面への切り替えを確認できませんでした（タイムアウト）。" : language() === "ja" && adventureTimeout ? "冒険画面への切り替えを確認できませんでした（タイムアウト）。" : language() === "ja" ? japaneseDiagnosticText(observed) : observed;
     runtime.error = {
       at: new Date().toISOString(),
       phase: displayPhase,
@@ -2501,7 +2511,7 @@
             else runtime.duplicateKeep.skipped += 1;
           } catch (error) {
             runtime.duplicateKeep.skipped += 1;
-            log(`${species(mon.id)?.n || mon.id}：${error.message}`);
+            log(language() === "ja" ? `${pokemonDisplayName(mon.id)}：${japaneseDiagnosticText(error.message)}` : `${species(mon.id)?.n || mon.id}：${error.message}`);
           }
           runtime.duplicateKeep.done += 1;
           renderDuplicateKeepProgress();
@@ -3447,7 +3457,7 @@
       runtime.teamPlan = null;
       runtime.userTeamOverride = false;
       runtime.attempts = 0;
-      log(`${orbFarmLabel(plan)} · ${plan.chapterName}`);
+      log(`${orbFarmLabel(plan)} · ${language() === "ja" ? chapterDisplayName(plan.chapter) : plan.chapterName}`);
     }
 
     if (!inOrbChapter(save, plan.chapter)) {
@@ -3722,7 +3732,7 @@
 
   function independentDefer(plan, reason) {
     runtime.independentBlocks.set(plan.independent, { until: Date.now() + 180_000, reason });
-    log(`${plan.label} · ${reason}`);
+    log(language() === "ja" ? `${pokemonDisplayName(plan.speciesId)}の前提条件の処理を延期しました：${japaneseDiagnosticText(reason)}` : `${plan.label} · ${reason}`);
     runtime.independentRun = null;
     if (runtime.targetPlan?.independent === plan.independent) clearCollectionTarget();
   }
@@ -4537,7 +4547,7 @@
       const finalBadge = chapter(runtime.targetPlan.frontier ?? runtime.targetPlan.chapter)?.boss?.badge;
       const finishedFinale = finalBadge && save.adv.badges?.includes(finalBadge);
       if (immediate || unlockedMore || finishedFinale) {
-        log(immediate
+        log(language() === "ja" ? (immediate ? "捕獲可能な目標が現れたため、ストーリー進行を中断して再検討します" : "新しい章が解放されたため、未捕獲の図鑑を再検索します") : immediate
           ? "出现可立即捕获的目标，暂停全收集推图并重新规划"
           : "全收集推图已产生新解锁，立即重新扫描缺失图鉴");
         runtime.target = null;
