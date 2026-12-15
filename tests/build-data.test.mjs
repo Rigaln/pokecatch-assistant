@@ -49,149 +49,6 @@ function sourceFunctions(names, context = {}) {
   return sandbox.result;
 }
 
-test("deferred catch targets follow other available targets and can be restored", () => {
-  const settings = { manualTargets: [], deferredTargets: [9] };
-  const { planPriority, comparePriority } = sourceFunctions(["planPriority", "comparePriority"], {
-    settings, collectionRegionRank: () => 0, collectionPlanEfficiency: () => 1,
-    weatherFlexibility: () => 1,
-  });
-  const blastoise = { speciesId: 9 };
-  const onix = { speciesId: 95 };
-  assert.ok(comparePriority(planPriority({}, onix), planPriority({}, blastoise)) < 0);
-  assert.ok(comparePriority(planPriority({}, blastoise), planPriority({}, onix)) > 0);
-  settings.deferredTargets = [];
-  assert.equal(comparePriority(planPriority({}, onix), planPriority({}, blastoise)), 0);
-});
-
-test("deferring and restoring a target persists it and rebuilds the queue", () => {
-  const settings = { deferredTargets: [] };
-  const runtime = { collectionQueueSignature: "old" };
-  let saves = 0;
-  let refreshes = 0;
-  const { toggleDeferredTarget } = sourceFunctions(["toggleDeferredTarget"], {
-    settings, runtime, species: (id) => id === 9 ? {} : null,
-    saveSettings: () => { saves += 1; }, readSave: () => ({}),
-    refreshCollectionQueue: (_save, force) => { assert.equal(force, true); refreshes += 1; },
-    renderCollectionQueue: () => {},
-  });
-  toggleDeferredTarget(9);
-  assert.deepEqual(Array.from(settings.deferredTargets), [9]);
-  assert.equal(runtime.collectionQueueSignature, "");
-  toggleDeferredTarget(9);
-  assert.deepEqual(Array.from(settings.deferredTargets), []);
-  assert.equal(saves, 2);
-  assert.equal(refreshes, 2);
-});
-
-test("a deferred legendary prerequisite yields to other catchable targets", () => {
-  const shouldDeferPrerequisite = sourceFunction("shouldDeferPrerequisite");
-  const blastoise = { speciesId: 9 };
-  assert.equal(shouldDeferPrerequisite(blastoise, [blastoise, { speciesId: 95 }], [9]), true);
-  assert.equal(shouldDeferPrerequisite(blastoise, [blastoise], [9]), false);
-  assert.equal(shouldDeferPrerequisite(blastoise, [blastoise, { speciesId: 95 }], []), false);
-});
-
-test("catch queue conditions use Japanese labels without changing unknown values", () => {
-  const { collectionConditionLabel } = sourceFunctions(["collectionConditionLabel"], { language: () => "ja" });
-  assert.equal(collectionConditionLabel("day"), "昼");
-  assert.equal(collectionConditionLabel("rain"), "雨");
-  assert.equal(collectionConditionLabel("storm"), "雷雨");
-  assert.equal(collectionConditionLabel("future-weather"), "future-weather");
-});
-
-test("catch queue renders up to ten scrollable targets with defer and restore controls", () => {
-  const root = { innerHTML: "", querySelector: () => null };
-  const queue = Array.from({ length: 12 }, (_, i) => ({ speciesId: i + 1, chapter: 0, chapterName: "chapter", zone: "zone", phase: "day", weather: "rain" }));
-  const { renderCollectionQueue } = sourceFunctions(["collectionConditionLabel", "selectQueueDisplayEntries", "renderCollectionQueue"], {
-    document: { querySelector: () => root }, window: {},
-    runtime: { collectionQueue: queue, targetPlan: null },
-    settings: { manualTargets: [], deferredTargets: [9] }, COLLECTION_QUEUE_LIMIT: 10,
-    JAPANESE_ZONE_NAMES: {}, JAPANESE_ROUTE_NAMES: {}, language: () => "ja", t: (key) => key,
-    species: () => ({}), chapter: () => ({ region: "kanto" }), chapterDisplayName: () => "章",
-    speciesDisplayNumber: String, pokemonDisplayName: (id) => `ポケモン${id}`, escapeHtml: String,
-  });
-  renderCollectionQueue();
-  assert.equal((root.innerHTML.match(/class="pca-target/g) || []).length, 10);
-  assert.match(root.innerHTML, /pca-catch-list/);
-  assert.match(root.innerHTML, /昼 \/ 雨/);
-  assert.match(root.innerHTML, /data-target-id="9"/);
-  assert.match(root.innerHTML, /restoreTarget/);
-});
-
-test("deferred targets remain visible within ten entries even beyond the normal cutoff", () => {
-  const selectQueueDisplayEntries = sourceFunction("selectQueueDisplayEntries");
-  const queue = Array.from({ length: 20 }, (_, i) => ({ speciesId: i + 1 }));
-  const result = selectQueueDisplayEntries(queue, [], [20], 10);
-  assert.equal(result.length, 10);
-  assert.equal(result.at(-1).speciesId, 20);
-  assert.equal(result[0].speciesId, 1);
-  const unavailable = selectQueueDisplayEntries(queue, [], [99], 10);
-  assert.equal(unavailable.at(-1).speciesId, 99);
-  assert.equal(unavailable.at(-1).unavailable, true);
-  assert.equal(selectQueueDisplayEntries(queue, [], [], 10).at(-1).speciesId, 10);
-});
-
-test("screen navigation follows the active navigation button", async () => {
-  let active = false;
-  let clicks = 0;
-  const button = { classList: { contains: () => active } };
-  const document = { querySelector: () => button };
-  const context = {
-    document, pacedClick: async () => { clicks += 1; active = true; },
-    waitFor: async (getter) => { assert.ok(getter()); },
-  };
-  const openScreen = vm.runInNewContext(`(async ${sourceFunctionText("openScreen")})`, context);
-  await openScreen("adventure");
-  await openScreen("adventure");
-  assert.equal(clicks, 1);
-});
-
-test("progress explanation follows the active task", () => {
-  const runtime = { mode: "push", targetPlan: null };
-  const { progressExplanation } = sourceFunctions(["progressExplanation"], { runtime, language: () => "ja" });
-  assert.match(progressExplanation(), /敗北数/);
-  runtime.mode = "collect";
-  runtime.targetPlan = { orbFarm: true };
-  assert.match(progressExplanation(), /やり直した回数/);
-  runtime.targetPlan = { roaming: true };
-  assert.match(progressExplanation(), /捕獲の試行回数/);
-});
-
-test("Japanese raid timeout diagnostics explain the pause", () => {
-  const runtime = {};
-  const { diagnostic } = sourceFunctions(["diagnostic"], {
-    runtime, DATA: { appBuild: "test" }, language: () => "ja", readSave: () => ({ adv: {} }),
-    gameBuild: () => "test", log: () => {}, notifyUser: () => {}, renderStatus: () => {},
-  });
-  diagnostic("检查每日团体战", new Error("等待raid页面超时"));
-  assert.equal(runtime.paused, true);
-  assert.equal(runtime.error.phase, "デイリーレイドの確認");
-  assert.match(runtime.error.observed, /レイド画面への切り替え/);
-  assert.match(runtime.error.suggestion, /開き直し/);
-});
-
-test("screen timeout diagnostics are translated without changing the original error", () => {
-  const { japaneseDiagnosticText } = sourceFunctions(["japaneseDiagnosticText"]);
-  assert.equal(japaneseDiagnosticText("等待team页面超时"), "チーム画面への切り替え待ちがタイムアウトしました");
-  assert.equal(japaneseDiagnosticText("unrecognized error"), "unrecognized error");
-});
-
-test("PC search uses the game language independently of assistant language", () => {
-  const context = {
-    DATA: data,
-    JAPANESE_POKEMON_NAMES: { 4: "ヒトカゲ" },
-    window: { I18N_DATA: { en: { pokemon: { 4: ["Charmander"] } } } },
-    localStorage: { getItem: () => "ja" },
-    document: { documentElement: { lang: "en" } },
-  };
-  const { gamePokemonSearchName } = sourceFunctions(["species", "gamePokemonSearchName"], context);
-  assert.equal(gamePokemonSearchName(4), "ヒトカゲ");
-  context.localStorage.getItem = () => "en";
-  assert.equal(gamePokemonSearchName(4), "Charmander");
-  context.localStorage.getItem = () => "zh-Hans";
-  assert.equal(gamePokemonSearchName(4), "小火龙");
-});
-
 test("generated data matches the inspected game build", () => {
   assert.equal(data.appBuild, "afa835c8d5");
   assert.equal(data.langBuild, "db096ca203");
@@ -216,18 +73,18 @@ test("generated data matches the inspected game build", () => {
   );
 });
 
-test("userscript and development metadata share version 0.17.27", () => {
-  assert.equal(packageJson.version, "0.17.27");
-  assert.ok(source.includes("// @version      0.17.27"));
-  assert.ok(source.includes('const VERSION = "0.17.27"'));
-  assert.ok(viteConfig.includes('version: "0.17.27"'));
+test("userscript and development metadata share version 0.17.28", () => {
+  assert.equal(packageJson.version, "0.17.28");
+  assert.ok(source.includes("// @version      0.17.28"));
+  assert.ok(source.includes('const VERSION = "0.17.28"'));
+  assert.ok(viteConfig.includes('version: "0.17.28"'));
   assert.ok(source.includes("// @updateURL    https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(source.includes("// @downloadURL  https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js"));
   assert.ok(viteConfig.includes('namespace: "local.pokecatch.assistant.dev"'));
   assert.ok(viteConfig.includes("/;\\r?\\n  const SAVE_KEY/"));
   const readme = fs.readFileSync(new URL("../README.md", import.meta.url), "utf8");
   const changelog = fs.readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
-  assert.ok(readme.includes("バージョン 0.17.5"));
+  assert.ok(readme.includes("本家 v0.17.4"));
   assert.ok(changelog.includes("## 0.17.4"));
 });
 
@@ -770,7 +627,7 @@ test("weather is calculated per chapter and applied to encounter tables", () => 
 });
 
 test("weather-limited forms stay eligible and outrank ordinary automatic targets", () => {
-  const settings = { regionScope: "all", customRegions: [], manualTargets: [], prioritizeConditions: true };
+  const settings = { regionScope: "all", customRegions: [], manualTargets: [] };
   const { chapter, currentRegion, habitatForRoute, availableChapters, potentialWildTarget,
     weatherFlexibility, planPriority, comparePriority } = sourceFunctions([
     "chapter", "currentRegion", "habitatForRoute", "unlockedRegions", "collectionScopeRegions",
@@ -780,8 +637,8 @@ test("weather-limited forms stay eligible and outrank ordinary automatic targets
   ], { DATA: data, REGION_ORDER: ["kanto", "johto", "hoenn", "sinnoh", "unova"], settings });
   const save = { adv: { chapter: 15, unlocked: 20 } };
   assert.equal(potentialWildTarget(save, 20127), true);
-  const stormOnly = { speciesId: 20124, chapter: 15, zone: "阿露福遗迹", sourceZone: "Ruines d'Alpha", weatherLimited: true, conditionRank: 0, weight: 2, score: 2 };
-  const rainOrStorm = { speciesId: 20120, chapter: 15, zone: "阿露福遗迹", sourceZone: "Ruines d'Alpha", weatherLimited: true, conditionRank: 1, weight: 3, score: 3 };
+  const stormOnly = { speciesId: 20124, chapter: 15, zone: "阿露福遗迹", sourceZone: "Ruines d'Alpha", weatherLimited: true, weight: 2, score: 2 };
+  const rainOrStorm = { speciesId: 20120, chapter: 15, zone: "阿露福遗迹", sourceZone: "Ruines d'Alpha", weatherLimited: true, weight: 3, score: 3 };
   assert.equal(weatherFlexibility(save, stormOnly), 1);
   assert.equal(weatherFlexibility(save, rainOrStorm), 2);
   assert.ok(comparePriority(planPriority(save, stormOnly), planPriority(save, rainOrStorm)) < 0);
@@ -837,11 +694,11 @@ test("collection queue keeps region order and penalizes maps above the local tea
     > helpers.collectionPlanEfficiency(save, hardKantoPlan));
 });
 
-test("collection queue UI shows at most ten automatic targets and waiting farms the strongest unlocked chapter", () => {
+test("collection queue UI shows at most five automatic targets and waiting farms the strongest unlocked chapter", () => {
   assert.ok(source.includes('id="pca-collection-queue"'));
-  assert.ok(source.includes("queue.filter((plan) => !manualTargets.includes(plan.speciesId))"));
-  assert.ok(source.includes("const COLLECTION_QUEUE_LIMIT = 10;"));
-  assert.ok(source.includes("selectQueueDisplayEntries(runtime.collectionQueue, settings.manualTargets, deferred, COLLECTION_QUEUE_LIMIT)"));
+  assert.ok(source.includes(".filter((plan) => !settings.manualTargets.includes(plan.speciesId))"));
+  assert.ok(source.includes("const COLLECTION_QUEUE_LIMIT = 5;"));
+  assert.ok(source.includes(".slice(0, COLLECTION_QUEUE_LIMIT)"));
   assert.ok(source.includes("runtime.timer = setInterval(tick, 900)"));
   assert.ok(source.includes("Number(item?.until) > now ? 1 : 0"));
   assert.ok(source.includes("JSON.stringify(save.stats?.byReg || {})"));
@@ -1038,12 +895,11 @@ test("ordinary collection, roaming tracking, and combined collection are indepen
   assert.ok(source.includes('collectTick(current, { trackRoamers: true, collectMissing: true })'));
 });
 
-test("assistant UI supports automatic, Japanese, Chinese, and English language selection", () => {
+test("assistant UI supports automatic, Chinese, and English language selection", () => {
   assert.ok(source.includes('language: "auto"'));
   assert.ok(source.includes('localStorage.getItem("pokecatch.lang")'));
   assert.ok(source.includes('data-select-setting="language"'));
   assert.ok(source.includes('value="zh"'));
-  assert.ok(source.includes('value="ja"'));
   assert.ok(source.includes('value="en"'));
   assert.ok(source.includes('assistant: "PokéCatch 助手"'));
   assert.ok(source.includes('assistant: "PokéCatch Assistant"'));
@@ -1458,37 +1314,11 @@ test("local development uses vite-plugin-monkey", () => {
   assert.ok(viteConfig.includes('entry: "src/template.user.js"'));
 });
 
-
-test("manual targets, condition priorities and deferred targets sort correctly", () => {
-  const settings = { manualTargets: [10], deferredTargets: [10, 11], prioritizeConditions: true };
-  const { planPriority, comparePriority, conditionRank } = sourceFunctions(["planPriority", "comparePriority", "conditionRank"], {
-    settings, collectionRegionRank: () => 0, collectionPlanEfficiency: () => 1,
-  });
-  const plans = [{speciesId: 11, conditionRank: 0}, {speciesId: 14},
-    {speciesId: 15, conditionRank: 2}, {speciesId: 16, conditionRank: 1},
-    {speciesId: 17, conditionRank: 0}, {speciesId: 18}, {speciesId: 10}];
-  plans.sort((a,b) => comparePriority(planPriority({}, a), planPriority({}, b)));
-  assert.deepEqual(plans.map(p => p.speciesId), [10, 17, 16, 15, 14, 18, 11]);
-  assert.equal(conditionRank(8), 0);
-  assert.equal(conditionRank(4 | 8), 1);
-  assert.equal(conditionRank(2 | 8), 2);
-  assert.equal(conditionRank(1 | 8), null);
-  assert.equal(conditionRank(3 | 8), null);
-  settings.prioritizeConditions = false;
-  assert.equal(comparePriority(planPriority({}, plans[1]), planPriority({}, plans[5])), 0);
-});
-
-test("condition availability combines unlocked alternatives", () => {
-  const save = { adv: { unlocked: 2 } };
-  const { conditionAvailabilityIndex, conditionRank } = sourceFunctions(["conditionAvailabilityIndex", "conditionRank"], {
-    availableChapters: () => [{ index: 1, routes: [{ name: "first" }, { name: "second" }] }],
-    routeWeights: (route, phase, weather) => {
-      if (route.name === "first") return weather === "storm" ? { 1: 1 } : !weather && phase === "day" ? { 2: 1 } : {};
-      return !weather && phase === "night" ? { 2: 1, 3: 1 } : {};
-    },
-  });
-  const masks = conditionAvailabilityIndex(save);
-  assert.equal(conditionRank(masks.get(1)), 0);
-  assert.equal(conditionRank(masks.get(2)), null);
-  assert.equal(conditionRank(masks.get(3)), 2);
+test("Japanese edition preserves upstream catch queue and targets the Japanese update URL", () => {
+  assert.ok(source.includes("const COLLECTION_QUEUE_LIMIT = 5"));
+  assert.ok(!source.includes('data-setting="prioritizeConditions"'));
+  assert.ok(!source.includes('data-act="defer-target"'));
+  assert.ok(source.includes('https://raw.githubusercontent.com/Rigaln/pokecatch-assistant/main/dist/pokecatch-assistant.user.js'));
+  assert.ok(source.includes('data-select-setting="language"'));
+  assert.ok(source.includes('gamePokemonSearchName(mon.id)'));
 });
